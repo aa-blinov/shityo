@@ -16,7 +16,16 @@ from ..core.geometry import (
 
 
 class DraftError(Exception):
-    """Ошибка построения: недостающая мерка или недопустимый параметр."""
+    """Ошибка построения: недостающая мерка или недопустимый параметр.
+
+    ``code`` и ``params`` - для перевода на фронте по словарю ``error.<code>``;
+    текст остаётся русским фолбэком для API вне браузера.
+    """
+
+    def __init__(self, message: str, *, code: str = "", params: dict | None = None):
+        super().__init__(message)
+        self.code = code
+        self.params = params or {}
 
 
 @dataclass
@@ -135,7 +144,12 @@ def require(measurements: dict, *names: str) -> list[float]:
         except (TypeError, ValueError):
             missing.append(name)
     if missing:
-        raise DraftError("Не хватает мерок: " + ", ".join(missing))
+        joined = ", ".join(missing)
+        raise DraftError(
+            "Не хватает мерок: " + joined,
+            code="draft.missing_measurements",
+            params={"names": joined},
+        )
     return values
 
 

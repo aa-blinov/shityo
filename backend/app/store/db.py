@@ -15,11 +15,12 @@ from __future__ import annotations
 import asyncio
 import os
 
-from fastapi import HTTPException
 from gridfs import AsyncGridFSBucket
 from pymongo import ASCENDING, DESCENDING, AsyncMongoClient
 from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import PyMongoError
+
+from ..core.errors import http_error
 
 # Асинхронный клиент привязан к циклу событий, в котором создан. У сервера
 # цикл один; тесты поднимают несколько TestClient, у каждого свой цикл.
@@ -86,7 +87,7 @@ async def database() -> AsyncDatabase:
         # create_index идемпотентен: параллельные первые запросы не мешают друг другу.
         await _ensure_indexes(db)
     except PyMongoError as exc:
-        raise HTTPException(status_code=503, detail="База данных недоступна") from exc
+        raise http_error(503, "db.unavailable", "База данных недоступна") from exc
     _ready.add(name)
     return db
 

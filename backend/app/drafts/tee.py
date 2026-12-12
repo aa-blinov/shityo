@@ -224,7 +224,9 @@ def build_knit_top(measurements: dict, params: dict, style: KnitStyle) -> KnitTo
     if armhole_depth <= shoulder_drop or body_length <= armhole_depth + 6:
         from .base import DraftError
 
-        raise DraftError("Пройма должна быть ниже плеча и выше низа изделия")
+        raise DraftError(
+            "Пройма должна быть ниже плеча и выше низа изделия", code="draft.armhole_position"
+        )
     waist_y = neck_to_waist + rise
     # Waist-to-hip length comes from the client's measurements: the side
     # seam passes through the hip line at exactly that height.

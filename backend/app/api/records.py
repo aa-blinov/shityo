@@ -22,13 +22,14 @@ from typing import Annotated, Any, Literal
 
 from bson import ObjectId
 from bson.errors import InvalidId
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, Response
 from gridfs.errors import NoFile
 from pydantic import BaseModel, Field, StringConstraints, field_validator
 from pymongo import ReturnDocument
 from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import DuplicateKeyError
 
+from ..core.errors import http_error
 from ..core.validation import MEASUREMENT_RANGES
 from ..drafts import CATALOG
 from ..store.auth import Principal, current, owner, now
@@ -61,7 +62,7 @@ def parse_time(value: str | None) -> datetime:
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError as exc:
-        raise HTTPException(status_code=422, detail="Некорректная дата") from exc
+        raise http_error(422, "record.invalid_date", "Некорректная дата") from exc
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=now().tzinfo)
 
 
@@ -143,7 +144,7 @@ async def _snapshot_stats(
 async def _client(db: AsyncDatabase, atelier: str, client_id: str) -> dict:
     doc = await db.clients.find_one({"atelier": atelier, "id": client_id})
     if not doc:
-        raise HTTPException(status_code=404, detail="Клиент не найден")
+        raise http_error(404, "client.not_found", "Клиент не найден")
     return doc
 
 
@@ -200,8 +201,8 @@ async def create_client(
     try:
         doc = await insert_client(db, principal, body)
     except DuplicateKeyError as exc:
-        raise HTTPException(
-            status_code=409, detail="Клиент с таким идентификатором уже есть"
+        raise http_error(
+            409, "client.duplicate_id", "Клиент с таким идентификатором уже есть"
         ) from exc
     return client_view(doc)
 
@@ -232,7 +233,7 @@ async def update_client(
         return_document=ReturnDocument.AFTER,
     )
     if not doc:
-        raise HTTPException(status_code=404, detail="Клиент не найден")
+        raise http_error(404, "client.not_found", "Клиент не найден")
     stats = await _snapshot_stats(db, principal.atelier, client_id)
     return client_view(doc, stats.get(client_id))
 
@@ -276,7 +277,7 @@ async def create_snapshot(
     try:
         doc = await insert_snapshot(db, principal, client_id, body)
     except DuplicateKeyError as exc:
-        raise HTTPException(status_code=409, detail="Такая съёмка уже есть") from exc
+        raise http_error(409, "snapshot.duplicate", "Такая съёмка уже есть") from exc
     await db.clients.update_one(
         {"atelier": principal.atelier, "id": client_id}, {"$set": {"updated": now()}}
     )
@@ -294,7 +295,7 @@ async def delete_snapshot(
         {"atelier": principal.atelier, "client": client_id, "id": snapshot_id}
     )
     if not result.deleted_count:
-        raise HTTPException(status_code=404, detail="Съёмка не найдена")
+        raise http_error(404, "snapshot.not_found", "Съёмка не найдена")
 
 
 # ---------------------------------------------------------------- заказы
@@ -404,33 +405,40 @@ async def _check_links(
     db: AsyncDatabase, principal: Principal, client_id: str | None, assignee: str | None
 ) -> None:
     if client_id and not await db.clients.find_one({"atelier": principal.atelier, "id": client_id}):
-        raise HTTPException(status_code=422, detail="Клиент не найден в этом ателье")
+        raise http_error(422, "client.not_in_atelier", "Клиент не найден в этом ателье")
     if assignee and not await db.users.find_one({"atelier": principal.atelier, "_id": assignee}):
-        raise HTTPException(status_code=422, detail="Мастер не найден в этом ателье")
+        raise http_error(422, "staff.not_in_atelier", "Мастер не найден в этом ателье")
 
 
 def _check_model(body: ProjectIn) -> None:
     item = MODELS.get(body.model)
     if not item:
-        raise HTTPException(status_code=422, detail="Неизвестная модель")
+        raise http_error(422, "model.unknown_plain", "Неизвестная модель")
     extra = set(body.measurements) - set(item["measurements"])
     if extra:
-        raise HTTPException(status_code=422, detail=f"Лишние мерки: {', '.join(sorted(extra))}")
+        extra_text = ", ".join(sorted(extra))
+        raise http_error(422, "measure.extra", f"Лишние мерки: {extra_text}", extra=extra_text)
     for key, value in body.measurements.items():
         low, high = MEASUREMENT_RANGES.get(key, (-math.inf, math.inf))
         if not low <= value <= high:
-            raise HTTPException(status_code=422, detail=f"Мерка {key} вне пределов {low}-{high}")
+            raise http_error(
+                422,
+                "measure.out_of_range",
+                f"Мерка {key} вне пределов {low}-{high}",
+                key=key,
+                low=low,
+                high=high,
+            )
     extra_params = set(body.params) - set(item["params"])
     if extra_params:
-        raise HTTPException(
-            status_code=422, detail=f"Лишние параметры: {', '.join(sorted(extra_params))}"
-        )
+        extra_text = ", ".join(sorted(extra_params))
+        raise http_error(422, "param.extra", f"Лишние параметры: {extra_text}", extra=extra_text)
 
 
 def _decode(data_url: str) -> bytes:
     head, _, payload = data_url.partition(",")
     if not head.startswith("data:") or not payload:
-        raise HTTPException(status_code=422, detail="Файл должен быть data URL")
+        raise http_error(422, "file.not_data_url", "Файл должен быть data URL")
     try:
         raw = (
             base64.b64decode(payload, validate=True)
@@ -438,9 +446,9 @@ def _decode(data_url: str) -> bytes:
             else payload.encode()
         )
     except (binascii.Error, ValueError) as exc:
-        raise HTTPException(status_code=422, detail="Файл повреждён") from exc
+        raise http_error(422, "file.damaged", "Файл повреждён") from exc
     if len(raw) > MAX_FILE_BYTES:
-        raise HTTPException(status_code=413, detail="Файл больше 1 МБ")
+        raise http_error(413, "file.too_large", "Файл больше 1 МБ")
     return raw
 
 
@@ -458,15 +466,17 @@ async def _store_files(
     seen: set[str] = set()
     for item in incoming:
         if item.id in seen:
-            raise HTTPException(status_code=422, detail="Файлы повторяются")
+            raise http_error(422, "file.duplicate", "Файлы повторяются")
         seen.add(item.id)
         if item.dataUrl is None:
             if item.id not in known:
-                raise HTTPException(status_code=422, detail=f"Файл {item.name} не найден")
+                raise http_error(
+                    422, "file.named_not_found", f"Файл {item.name} не найден", name=item.name
+                )
             result.append(known[item.id])
             continue
         if not item.name.lower().endswith(ALLOWED_FILE_TYPES):
-            raise HTTPException(status_code=422, detail="Прикладываются только PDF, SVG и DXF")
+            raise http_error(422, "file.type_not_allowed", "Прикладываются только PDF, SVG и DXF")
         raw = _decode(item.dataUrl)
         grid = await bucket.upload_from_stream(
             item.name,
@@ -546,7 +556,7 @@ async def save_project(
 async def _project(db: AsyncDatabase, atelier: str, project_id: str) -> dict:
     doc = await db.projects.find_one({"atelier": atelier, "id": project_id})
     if not doc:
-        raise HTTPException(status_code=404, detail="Проект не найден")
+        raise http_error(404, "project.not_found", "Проект не найден")
     return doc
 
 
@@ -689,10 +699,10 @@ async def download_file(
     try:
         stream = await files_bucket(db).open_download_stream(ObjectId(grid_id))
     except (NoFile, InvalidId) as exc:
-        raise HTTPException(status_code=404, detail="Файл не найден") from exc
+        raise http_error(404, "file.not_found", "Файл не найден") from exc
     metadata = stream.metadata or {}
     if metadata.get("atelier") != principal.atelier:
-        raise HTTPException(status_code=404, detail="Файл не найден")
+        raise http_error(404, "file.not_found", "Файл не найден")
     data = await stream.read()
     name = stream.filename or "file"
     return Response(
@@ -724,7 +734,7 @@ def custom_view(doc: dict) -> dict:
 
 async def save_custom(db: AsyncDatabase, principal: Principal, body: dict) -> dict:
     if len(json.dumps(body)) > MAX_CUSTOM_BYTES:
-        raise HTTPException(status_code=413, detail="Выкройка слишком большая")
+        raise http_error(413, "project.too_large", "Выкройка слишком большая")
     parsed = CustomIn.model_validate(body)
     data = {**body, "updated": iso(parse_time(parsed.updated))}
     await db.custom_projects.update_one(
@@ -751,7 +761,7 @@ async def put_custom(
     db: AsyncDatabase = Depends(database),
 ) -> dict:
     if body.get("id") != project_id:
-        raise HTTPException(status_code=422, detail="Идентификатор в адресе и в теле не совпадает")
+        raise http_error(422, "record.id_mismatch", "Идентификатор в адресе и в теле не совпадает")
     return await save_custom(db, principal, body)
 
 

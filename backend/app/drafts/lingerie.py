@@ -88,7 +88,10 @@ def build_briefs(measurements: dict, params: dict) -> list[Piece]:
     back_len = crotch_length * BRIEFS_BACK_SHARE - drop
     gusset_len = crotch_length * (1.0 - BRIEFS_FRONT_SHARE - BRIEFS_BACK_SHARE)
     if front_len <= leg_height + 3.0:
-        raise DraftError("Перед трусов короче бока: уменьшите высоту бока или посадку")
+        raise DraftError(
+            "Перед трусов короче бока: уменьшите высоту бока или посадку",
+            code="draft.briefs_front_short",
+        )
 
     front = _briefs_panel(
         "front",
@@ -247,7 +250,7 @@ def build_boxers(measurements: dict, params: dict) -> list[Piece]:
     front_crotch_x = front_hip + half_hip * BOXER_FRONT_CROTCH
     back_crotch_x = back_hip + half_hip * BOXER_BACK_CROTCH
     if front_leg >= front_crotch_x or back_leg >= back_crotch_x:
-        raise DraftError("Штанина шире верха: проверьте обхват бёдер")
+        raise DraftError("Штанина шире верха: проверьте обхват бёдер", code="draft.boxers_leg_wide")
 
     # Шаговый шов спинки длиннее переда на разницу шагов; точка шага спинки
     # опускается, пока швы не сравняются, низ остаётся на одной высоте -
@@ -401,7 +404,9 @@ def build_bralette(measurements: dict, params: dict) -> list[Piece]:
 
     band_length = underbust * (1.0 - stretch) + 2.0 * HOOK_OVERLAP
     if band_length / 2.0 < gore + base:
-        raise DraftError("Чашка не помещается на пояс: проверьте обхват под грудью")
+        raise DraftError(
+            "Чашка не помещается на пояс: проверьте обхват под грудью", code="draft.cup_no_fit"
+        )
     strap = bust_height + back_waist_length * 0.5 - 4.0 + strap_delta
 
     return [

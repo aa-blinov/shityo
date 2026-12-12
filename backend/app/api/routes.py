@@ -35,6 +35,7 @@ from .schemas import (
 )
 from ..export.layout import print_pages, MIN_OVERLAP_MM, MARGIN_MM
 from ..store.db import ping
+from ..core.errors import http_error
 
 router = APIRouter(prefix="/api")
 
@@ -45,10 +46,18 @@ def _parse_json(raw: str | None, label: str) -> dict:
     try:
         data = json.loads(raw)
     except json.JSONDecodeError as exc:
-        raise HTTPException(status_code=400, detail=f"Некорректный JSON в {label}: {exc}") from exc
+        raise http_error(
+            400, "json.invalid", f"Некорректный JSON в {label}: {exc}", label=label, reason=str(exc)
+        ) from exc
     if not isinstance(data, dict):
-        raise HTTPException(status_code=400, detail=f"{label} должен быть JSON-объектом")
+        raise http_error(400, "json.not_object", f"{label} должен быть JSON-объектом", label=label)
     return data
+
+
+def _draft_error(exc: DraftError) -> HTTPException:
+    if exc.code:
+        return http_error(400, exc.code, str(exc), **exc.params)
+    return HTTPException(status_code=400, detail=str(exc))
 
 
 @router.get("/health")
@@ -113,7 +122,9 @@ def catalog() -> dict:
 def generate(request: GenerateRequest) -> dict:
     item = catalog_item(request.model)
     if item is None:
-        raise HTTPException(status_code=404, detail=f"Неизвестная модель: {request.model}")
+        raise http_error(
+            404, "model.unknown", f"Неизвестная модель: {request.model}", model=request.model
+        )
     measurements = _effective_measurements(item, request.measurements)
     # Переопределения точек из редактора едут вместе с фасоном: чертёж строится
     # по ним, а не по меркам.
@@ -126,7 +137,7 @@ def generate(request: GenerateRequest) -> dict:
     try:
         pieces = build_draft(request.model, measurements, params)
     except DraftError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        raise _draft_error(exc) from exc
 
     report = validate(pieces, measurements, params)
     return {
@@ -156,7 +167,9 @@ def _metrics(model_id: str, pieces) -> dict:
 def validate_endpoint(request: GenerateRequest) -> ValidateResponse:
     item = catalog_item(request.model)
     if item is None:
-        raise HTTPException(status_code=404, detail=f"Неизвестная модель: {request.model}")
+        raise http_error(
+            404, "model.unknown", f"Неизвестная модель: {request.model}", model=request.model
+        )
     measurements = _effective_measurements(item, request.measurements)
     # Переопределения точек из редактора едут вместе с фасоном: чертёж строится
     # по ним, а не по меркам.
@@ -169,7 +182,7 @@ def validate_endpoint(request: GenerateRequest) -> ValidateResponse:
     try:
         pieces = build_draft(request.model, measurements, params)
     except DraftError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        raise _draft_error(exc) from exc
     report = validate(pieces, measurements, params)
     return ValidateResponse(**report)
 
@@ -187,7 +200,9 @@ def validate_sizes(
     """
     grid = grid_for(model, gender, height, all_heights=height is None)
     if not grid:
-        raise HTTPException(status_code=404, detail=f"Нет размерной сетки для модели: {model}")
+        raise http_error(
+            404, "model.no_grid", f"Нет размерной сетки для модели: {model}", model=model
+        )
     rows = []
     for row in grid:
         pieces = build_draft(model, row["measurements"], {"gender": row["gender"]})
@@ -341,7 +356,7 @@ def _custom_pieces(pieces) -> list:
     try:
         return build_custom(pieces)
     except DraftError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        raise _draft_error(exc) from exc
 
 
 def _custom_response(pieces) -> dict:
@@ -410,7 +425,7 @@ def _render(
 def _export_pieces(model: str, measurements: dict, params: dict):
     item = catalog_item(model)
     if item is None:
-        raise HTTPException(status_code=404, detail=f"Неизвестная модель: {model}")
+        raise http_error(404, "model.unknown", f"Неизвестная модель: {model}", model=model)
     meas = {**item["default_measurements"], **measurements}
     pars = {
         **_default_params(item),
@@ -420,8 +435,9 @@ def _export_pieces(model: str, measurements: dict, params: dict):
     try:
         pieces = build_draft(model, meas, pars)
     except DraftError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        raise _draft_error(exc) from exc
     report = validate(pieces, meas, pars)
     if report["errors"]:
-        raise HTTPException(status_code=400, detail="; ".join(report["error_texts"]))
+        joined = "; ".join(report["error_texts"])
+        raise http_error(400, "validation.failed", joined, message=joined)
     return pieces

@@ -53,7 +53,7 @@ def cap_curve(cap_half: float, cap_rise: float) -> list[Point]:
 def solve_cap_rise(cap_half: float, target_length: float) -> float:
     """Высота оката, при которой длина дуги равна target_length."""
     if cap_half <= 0 or target_length <= cap_half * 2:
-        raise DraftError("Длина оката должна быть больше ширины рукава")
+        raise DraftError("Длина оката должна быть больше ширины рукава", code="draft.cap_too_short")
     low, high = 0.0, max(cap_half * 2.0, target_length)
     while polyline_length(cap_curve(cap_half, high)) < target_length:
         high *= 2
@@ -130,7 +130,10 @@ def set_in_sleeve(
         # руки. Совсем плоский окат не строится.
         cap_half = min(needed, target * FLAT_CAP_WIDTH_SHARE / 2.0)
     if cap_half < needed:
-        raise DraftError("Пройма слишком мала для рукава: увеличьте глубину проймы или прибавку")
+        raise DraftError(
+            "Пройма слишком мала для рукава: увеличьте глубину проймы или прибавку",
+            code="draft.armhole_too_small",
+        )
     cap_rise = solve_cap_rise(cap_half, target)
     cap = cap_curve(cap_half, cap_rise)
     top = cap[len(cap) // 2].y

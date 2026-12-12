@@ -49,7 +49,7 @@ def test_custom_generate_rejects_short_outline():
     piece["outline"] = [{"x": 0, "y": 0}, {"x": 10, "y": 0}]
     response = client.post("/api/custom/generate", json={"pieces": [piece]})
     assert response.status_code == 400
-    assert "трёх" in response.json()["detail"]
+    assert "трёх" in response.json()["detail"]["message"]
 
 
 def test_custom_generate_rejects_degenerate_area():
@@ -61,7 +61,7 @@ def test_custom_generate_rejects_degenerate_area():
     ]
     response = client.post("/api/custom/generate", json={"pieces": [piece]})
     assert response.status_code == 400
-    assert "Площадь" in response.json()["detail"]
+    assert "Площадь" in response.json()["detail"]["message"]
 
 
 def test_custom_generate_rejects_duplicate_ids():
@@ -70,7 +70,7 @@ def test_custom_generate_rejects_duplicate_ids():
         json={"pieces": [_rectangle(), _rectangle()]},
     )
     assert response.status_code == 400
-    assert "повторяется" in response.json()["detail"]
+    assert "повторяется" in response.json()["detail"]["message"]
 
 
 def test_custom_generate_accepts_grainline_and_notch():
@@ -150,4 +150,4 @@ def test_custom_edge_allowance_out_of_range_is_rejected():
     }
     response = client.post("/api/custom/generate", json={"pieces": [body]})
     assert response.status_code == 400
-    assert "Припуск среза" in response.json()["detail"]
+    assert "Припуск среза" in response.json()["detail"]["message"]

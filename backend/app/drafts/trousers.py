@@ -101,7 +101,9 @@ def build_trousers(measurements: dict, params: dict) -> list[Piece]:
     knee_y = knee_length - drop
     total_length = crotch_depth + inseam_length + length_delta
     if not crotch_depth + 5.0 < knee_y < total_length - 5.0:
-        raise DraftError("Колено должно находиться между линией шага и низом брюк")
+        raise DraftError(
+            "Колено должно находиться между линией шага и низом брюк", code="draft.knee_position"
+        )
 
     # Бок общий для переда и спинки: одинаковое сужение - равные швы.
     front_reduction = max(0.0, front_hip - front_waist)
@@ -222,7 +224,10 @@ def _inseam(
         assert inseam_length is not None
         total_length = knee_y + inseam_length - polyline_length(curve)
     if total_length <= knee_y + 2.0:
-        raise DraftError("Длины шагового шва недостаточно для заданного положения колена")
+        raise DraftError(
+            "Длины шагового шва недостаточно для заданного положения колена",
+            code="draft.inseam_too_short",
+        )
     return [*curve, Point(knee_width, total_length)], total_length
 
 

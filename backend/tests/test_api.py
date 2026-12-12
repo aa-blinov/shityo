@@ -82,6 +82,10 @@ def test_generate_returns_pieces_in_millimetres():
 def test_generate_rejects_unknown_model():
     response = client.post("/api/generate", json={"model": "nope", "measurements": {}})
     assert response.status_code == 404
+    detail = response.json()["detail"]
+    assert detail["code"] == "model.unknown"
+    assert detail["params"] == {"model": "nope"}
+    assert "nope" in detail["message"]
 
 
 def test_generate_reports_missing_measurements():
@@ -90,7 +94,7 @@ def test_generate_reports_missing_measurements():
         json={"model": "tee", "measurements": {"bust": 90}, "params": {}},
     )
     assert response.status_code == 400
-    assert "мерок" in response.json()["detail"]
+    assert "мерок" in response.json()["detail"]["message"]
 
 
 def test_validate_endpoint():

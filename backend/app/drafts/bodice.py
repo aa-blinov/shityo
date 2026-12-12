@@ -119,7 +119,7 @@ def _point_at_y(points: list[Point], y: float) -> tuple[int, Point]:
         if min(a.y, b.y) <= y <= max(a.y, b.y):
             t = 0.0 if abs(b.y - a.y) < 1e-9 else (y - a.y) / (b.y - a.y)
             return i, Point(a.x + (b.x - a.x) * t, y)
-    raise DraftError("Вытачка выходит за боковой шов")
+    raise DraftError("Вытачка выходит за боковой шов", code="draft.dart_beyond_side_seam")
 
 
 def _fish_dart(x: float, waist_y: float, intake: float, top_y: float, bottom_y: float) -> dict:
@@ -197,13 +197,20 @@ def build_bodice(m: BodiceInput) -> Bodice:
     front_waist_y = back_waist_y + balance
 
     if armhole_y >= back_waist_y - 3.0:
-        raise DraftError("Глубина проймы должна быть меньше длины до талии")
+        raise DraftError(
+            "Глубина проймы должна быть меньше длины до талии", code="draft.armhole_too_deep"
+        )
     if m.length <= back_waist_y + 2.0:
-        raise DraftError("Длина изделия должна быть больше длины до талии")
+        raise DraftError(
+            "Длина изделия должна быть больше длины до талии", code="draft.length_too_short"
+        )
 
     shoulder_tip_x = min(bust_w - 3.0, m.neck_half + m.shoulder_length * 0.95)
     if shoulder_tip_x <= m.neck_half + 3.0:
-        raise DraftError("Плечо не помещается: проверьте полуобхват шеи и длину плеча")
+        raise DraftError(
+            "Плечо не помещается: проверьте полуобхват шеи и длину плеча",
+            code="draft.shoulder_no_fit",
+        )
 
     # Боковой шов сужается одинаково у переда и спинки - иначе швы разной
     # длины не сошьются. Остаток сужения к талии забирают вытачки.
@@ -362,13 +369,19 @@ def _front(
         dx, dy = mid.x - bust_point.x, mid.y - bust_point.y
         dist = (dx * dx + dy * dy) ** 0.5
         if dist <= BUST_DART_SHORTEN + 2.0:
-            raise DraftError("Нагрудная вытачка не помещается: проверьте центр груди")
+            raise DraftError(
+                "Нагрудная вытачка не помещается: проверьте центр груди",
+                code="draft.bust_dart_no_fit",
+            )
         apex = Point(
             bust_point.x + dx / dist * BUST_DART_SHORTEN,
             bust_point.y + dy / dist * BUST_DART_SHORTEN,
         )
         if apex.x >= top_leg.x - 2.0:
-            raise DraftError("Нагрудная вытачка не помещается: проверьте центр груди")
+            raise DraftError(
+                "Нагрудная вытачка не помещается: проверьте центр груди",
+                code="draft.bust_dart_no_fit",
+            )
         lower = [Point(p.x, p.y + balance) for p in sewn_side[i_top + 1 :]]
         side = [*sewn_side[: i_top + 1], top_leg, bottom_leg, *lower]
         right.extend(sewn_side[1 : i_top + 1])

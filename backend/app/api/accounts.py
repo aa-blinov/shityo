@@ -10,7 +10,7 @@ from __future__ import annotations
 import uuid
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field, StringConstraints
 from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import DuplicateKeyError
@@ -29,6 +29,7 @@ from ..store.auth import (
     too_many_failures,
     verify_password,
 )
+from ..core.errors import http_error
 from ..store.db import database
 
 router = APIRouter(prefix="/api")
@@ -111,7 +112,7 @@ async def register(
     body: RegisterRequest, response: Response, db: AsyncDatabase = Depends(database)
 ) -> dict:
     if await db.users.find_one({"email": body.email}):
-        raise HTTPException(status_code=409, detail="Эта почта уже зарегистрирована")
+        raise http_error(409, "auth.duplicate_email", "Эта почта уже зарегистрирована")
     atelier = {
         "_id": str(uuid.uuid4()),
         "name": body.atelier,
@@ -134,7 +135,7 @@ async def register(
         await db.users.insert_one(user)
     except DuplicateKeyError as exc:
         await db.ateliers.delete_one({"_id": atelier["_id"]})
-        raise HTTPException(status_code=409, detail="Эта почта уже зарегистрирована") from exc
+        raise http_error(409, "auth.duplicate_email", "Эта почта уже зарегистрирована") from exc
     await start_session(db, response, user)
     return await _me(db, user["_id"])
 
@@ -144,13 +145,13 @@ async def login(
     body: LoginRequest, response: Response, db: AsyncDatabase = Depends(database)
 ) -> dict:
     if await too_many_failures(db, body.email):
-        raise HTTPException(status_code=429, detail="Слишком много попыток, подождите 15 минут")
+        raise http_error(429, "auth.too_many_attempts", "Слишком много попыток, подождите 15 минут")
     user = await db.users.find_one({"email": body.email})
     if not verify_password(user["password"] if user else None, body.password) or not user.get(
         "active", True
     ):
         await record_failure(db, body.email)
-        raise HTTPException(status_code=401, detail="Неверная почта или пароль")
+        raise http_error(401, "auth.invalid_credentials", "Неверная почта или пароль")
     await clear_failures(db, body.email)
     await start_session(db, response, user)
     return await _me(db, user["_id"])
@@ -180,7 +181,7 @@ async def change_password(
 ) -> None:
     user = await db.users.find_one({"_id": principal.user})
     if not verify_password(user["password"], body.current):
-        raise HTTPException(status_code=400, detail="Текущий пароль указан неверно")
+        raise http_error(400, "auth.current_password_wrong", "Текущий пароль указан неверно")
     await db.users.update_one(
         {"_id": principal.user}, {"$set": {"password": hash_password(body.next)}}
     )
@@ -231,7 +232,7 @@ async def create_staff(
     try:
         await db.users.insert_one(user)
     except DuplicateKeyError as exc:
-        raise HTTPException(status_code=409, detail="Эта почта уже зарегистрирована") from exc
+        raise http_error(409, "auth.duplicate_email", "Эта почта уже зарегистрирована") from exc
     return user_view(user)
 
 
@@ -244,7 +245,7 @@ async def update_staff(
 ) -> dict:
     user = await db.users.find_one({"_id": user_id, "atelier": principal.atelier})
     if not user:
-        raise HTTPException(status_code=404, detail="Сотрудник не найден")
+        raise http_error(404, "staff.not_found", "Сотрудник не найден")
     patch: dict = {}
     if body.name is not None:
         patch["name"] = body.name
@@ -260,8 +261,8 @@ async def update_staff(
             {"atelier": principal.atelier, "role": "owner", "active": True}
         )
         if owners <= 1:
-            raise HTTPException(
-                status_code=400, detail="В ателье должен остаться хотя бы один владелец"
+            raise http_error(
+                400, "atelier.last_owner", "В ателье должен остаться хотя бы один владелец"
             )
     await db.users.update_one({"_id": user_id}, {"$set": patch})
     if patch.get("active") is False or "password" in patch:

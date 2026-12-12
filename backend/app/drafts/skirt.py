@@ -49,7 +49,7 @@ def build_skirt(measurements: dict, params: dict) -> list[Piece]:
     top_girth, drop = rise_top(waist, hip, waist_to_hip, str(params.get("rise", "natural")))
     total_length = skirt_length + length_delta - drop
     if total_length <= waist_to_hip + 2.0:
-        raise DraftError("Юбка должна быть длиннее линии бёдер")
+        raise DraftError("Юбка должна быть длиннее линии бёдер", code="draft.skirt_too_short")
 
     waist_w = (top_girth + ease_waist) / 4.0
     hip_w = (hip + ease_hip) / 4.0

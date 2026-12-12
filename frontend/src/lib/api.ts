@@ -1,3 +1,5 @@
+import { get } from 'svelte/store';
+import { hasKey, t } from '$lib/i18n';
 import type { PaperOptions, PrintPlan } from './types';
 import { browser } from '$app/environment';
 import { env } from '$env/dynamic/public';
@@ -61,6 +63,24 @@ function normaliseDetails(body: unknown): string[] {
 	if (!body || typeof body !== 'object') return [];
 	const detail = (body as ErrorBody).detail;
 	if (typeof detail === 'string') return [detail];
+	if (detail && typeof detail === 'object' && !Array.isArray(detail)) {
+		// Кодированная ошибка бэкенда: словарный перевод по error.<code>.
+		const record = detail as Record<string, unknown>;
+		const code = typeof record.code === 'string' ? record.code : undefined;
+		const message = typeof record.message === 'string' ? record.message : undefined;
+		if (code && message !== undefined) {
+			const key = `error.${code}`;
+			if (hasKey(key)) {
+				const params =
+					record.params && typeof record.params === 'object'
+						? (record.params as Record<string, string | number>)
+						: undefined;
+				return [get(t)(key, params)];
+			}
+			return [message];
+		}
+		if (message) return [message];
+	}
 	if (Array.isArray(detail)) {
 		return detail.map((item) => {
 			if (typeof item === 'string') return item;

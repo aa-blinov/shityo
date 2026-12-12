@@ -23,7 +23,9 @@ def build_draft(model_id: str, measurements: dict, params: dict) -> list[Piece]:
     """
     builder = BUILDERS.get(model_id)
     if builder is None:
-        raise DraftError(f"Неизвестная модель: {model_id}")
+        raise DraftError(
+            f"Неизвестная модель: {model_id}", code="model.unknown", params={"model": model_id}
+        )
     import math
     from .catalog import catalog_item
 
@@ -36,7 +38,11 @@ def build_draft(model_id: str, measurements: dict, params: dict) -> list[Piece]:
             or not isinstance(value, (int, float))
             or not math.isfinite(value)
         ):
-            raise DraftError(f"Мерка {name} должна быть конечным числом")
+            raise DraftError(
+                f"Мерка {name} должна быть конечным числом",
+                code="draft.measure_not_number",
+                params={"name": name},
+            )
     for name, spec in item["params"].items():
         if name not in params:
             continue
@@ -47,19 +53,31 @@ def build_draft(model_id: str, measurements: dict, params: dict) -> list[Piece]:
                 or not isinstance(value, (int, float))
                 or not math.isfinite(value)
             ):
-                raise DraftError(f"Параметр {name} должен быть конечным числом")
+                raise DraftError(
+                    f"Параметр {name} должен быть конечным числом",
+                    code="draft.param_not_number",
+                    params={"name": name},
+                )
         elif value not in [option["value"] for option in spec["options"]]:
-            raise DraftError(f"Недопустимое значение параметра {name}")
+            raise DraftError(
+                f"Недопустимое значение параметра {name}",
+                code="draft.param_bad_value",
+                params={"name": name},
+            )
     overrides = params.get("overrides", {})
     if not isinstance(overrides, dict):
-        raise DraftError("overrides должен быть объектом")
+        raise DraftError("overrides должен быть объектом", code="draft.overrides_not_object")
     for name, value in overrides.items():
         if (
             isinstance(value, bool)
             or not isinstance(value, (int, float))
             or not math.isfinite(value)
         ):
-            raise DraftError(f"Переопределение {name} должно быть конечным числом")
+            raise DraftError(
+                f"Переопределение {name} должно быть конечным числом",
+                code="draft.override_not_number",
+                params={"name": name},
+            )
     return apply_cutting_rules(model_id, add_control_notches(builder(measurements, params)))
 
 

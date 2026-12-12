@@ -21,9 +21,10 @@ from typing import Literal
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
-from fastapi import Depends, HTTPException, Request, Response
+from fastapi import Depends, Request, Response
 from pymongo.asynchronous.database import AsyncDatabase
 
+from ..core.errors import http_error
 from .db import database
 
 Role = Literal["owner", "master"]
@@ -114,13 +115,13 @@ async def current(request: Request, db: AsyncDatabase = Depends(database)) -> Pr
     """Зависимость: вошедший сотрудник активного ателье или 401."""
     token = request.cookies.get(COOKIE)
     if not token:
-        raise HTTPException(status_code=401, detail="Нужно войти")
+        raise http_error(401, "auth.required", "Нужно войти")
     session = await db.sessions.find_one({"_id": _digest(token)})
     if not session or session["expires"] < now():
-        raise HTTPException(status_code=401, detail="Сессия закончилась, войдите снова")
+        raise http_error(401, "auth.session_expired", "Сессия закончилась, войдите снова")
     user = await db.users.find_one({"_id": session["user"]})
     if not user or not user.get("active", True):
-        raise HTTPException(status_code=401, detail="Доступ закрыт")
+        raise http_error(401, "auth.access_closed", "Доступ закрыт")
     return Principal(
         user=user["_id"],
         atelier=user["atelier"],
@@ -132,5 +133,5 @@ async def current(request: Request, db: AsyncDatabase = Depends(database)) -> Pr
 
 async def owner(principal: Principal = Depends(current)) -> Principal:
     if principal.role != "owner":
-        raise HTTPException(status_code=403, detail="Только владелец ателье")
+        raise http_error(403, "auth.owner_only", "Только владелец ателье")
     return principal
