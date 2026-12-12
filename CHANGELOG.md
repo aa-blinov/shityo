@@ -4,6 +4,8 @@ All notable changes to Shityo are recorded here. Dates use the release date.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-12
+
 ### Added
 
 - Production Docker deployment: backend and frontend images plus
@@ -21,6 +23,8 @@ All notable changes to Shityo are recorded here. Dates use the release date.
 
 ### Fixed
 
+- 3D preview on knitwear: free edges follow their seam chains, so necklines
+  and hems no longer lay down in stair-steps or diagonal folds (ADR-030).
 - The production frontend proxy only forwards `/api` and `/api/...`, times
   out a hung backend after 120 s, and drains connections on SIGTERM/SIGINT.
 - CI browser tests use the runner's Python instead of a missing virtualenv.

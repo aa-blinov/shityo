@@ -53,7 +53,7 @@ def _parse_json(raw: str | None, label: str) -> dict:
 
 @router.get("/health")
 def health() -> dict:
-    return {"status": "ok", "version": "0.1.0"}
+    return {"status": "ok", "version": "0.2.0"}
 
 
 @router.get("/health/ready")
