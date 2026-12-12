@@ -1,8 +1,8 @@
 import { get } from 'svelte/store';
 import { hasKey, t } from '$lib/i18n';
 import type { PaperOptions, PrintPlan } from './types';
-import { browser } from '$app/environment';
-import { env } from '$env/dynamic/public';
+import { browser } from '$app/env';
+import { PUBLIC_API_BASE } from '$app/env/public';
 import type {
 	CatalogResponse,
 	ExportFormat,
@@ -27,7 +27,7 @@ import type {
  * bundle.
  */
 export function apiBase(): string {
-	const configured = env.PUBLIC_API_BASE;
+	const configured = PUBLIC_API_BASE;
 	if (configured) return configured;
 	if (browser) return '/api';
 	return `${(process.env.BACKEND_ORIGIN ?? 'http://127.0.0.1:8000').replace(/\/$/, '')}/api`;
