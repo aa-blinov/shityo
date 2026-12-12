@@ -144,12 +144,14 @@ def build_shirt(measurements: dict, params: dict) -> list[Piece]:
         # Пройма мала для руки - её опускают (глубину из редактора не трогаем).
         armhole_depth = deepen_for_sleeve(
             armhole_depth,
-            lambda depth: 2.0
-            * _armhole_length(
-                shoulder_tip_x=shoulder_tip_x,
-                shoulder_drop=shoulder_drop,
-                half_width=half_width,
-                armhole_depth=depth,
+            lambda depth: (
+                2.0
+                * _armhole_length(
+                    shoulder_tip_x=shoulder_tip_x,
+                    shoulder_drop=shoulder_drop,
+                    half_width=half_width,
+                    armhole_depth=depth,
+                )
             ),
             biceps=biceps,
             min_ease=8.0 * mult**0.5,
