@@ -132,7 +132,7 @@ def require(measurements: dict, *names: str) -> list[float]:
             continue
         try:
             values.append(float(measurements[name]))
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             missing.append(name)
     if missing:
         raise DraftError("Не хватает мерок: " + ", ".join(missing))
