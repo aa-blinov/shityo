@@ -71,8 +71,32 @@ over the drawing. See [the screenshot index](docs/screenshots/README.md).
 | TEST_REUSE_SERVERS | true | Set false to require isolated test servers |
 | MONGO_URL | mongodb://127.0.0.1:27017 | FastAPI storage |
 | MONGO_DB | shityo | FastAPI storage; tests use their own databases |
-| COOKIE_SECURE | unset | Set 1 behind HTTPS so the session cookie is Secure-only |
+| COOKIE_SECURE | unset (1 in prod compose) | Set 1 behind HTTPS so the session cookie is Secure-only |
 | TEST_MONGO_DB | shityo_e2e_<time> | Browser tests database |
+
+## Production (Docker)
+
+```bash
+cp .env.prod.example .env   # set a long random MONGO_PASSWORD (openssl rand -hex 32)
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+On a machine that already runs the dev stack from the same checkout, add
+`-p shityo-prod` to every compose command so production gets its own MongoDB
+volume instead of reusing the passwordless dev one; the root user is only
+created on an empty volume.
+
+The compose stack runs MongoDB with authentication on an internal network
+only (no published port), the backend with API docs disabled and secure
+session cookies, and the frontend bound to `127.0.0.1:${HTTP_PORT:-8080}`.
+Put an HTTPS reverse proxy in front of that loopback port; TLS termination
+and HSTS belong to the proxy. Health is at `/api/health` (liveness) and
+`/api/health/ready` (database readiness, used by the container healthchecks).
+Back up the database daily with `scripts/backup.sh` (mongodump from the
+mongo container, gzip archive in `backups/`, 14-day retention) in addition
+to the JSON backup download on the atelier page. A ready cron line is in
+the script header; copy the archives off-host, a backup on the same disk
+does not survive disk loss.
 
 The server reads process environment variables. `.env.example` documents the
 names; it is not loaded automatically. No API key is required to draft or print.

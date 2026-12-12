@@ -42,3 +42,11 @@ dist/
 
 # Playwright local auth state
 e2e/storageState.json
+
+# Production backups (scripts/backup.sh output)
+backups/
+
+# Local diagnostic scripts and agent state (not part of the product)
+e2e/_diag.mts
+e2e/diag-*.mts
+.claude/

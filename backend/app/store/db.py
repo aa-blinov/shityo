@@ -49,6 +49,15 @@ async def close() -> None:
         await current.close()
 
 
+async def ping() -> bool:
+    """True, если MongoDB отвечает в пределах таймаута выбора сервера."""
+    try:
+        await client().admin.command("ping")
+    except PyMongoError:
+        return False
+    return True
+
+
 async def _ensure_indexes(db: AsyncDatabase) -> None:
     await db.users.create_index("email", unique=True)
     await db.users.create_index("atelier")

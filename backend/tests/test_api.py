@@ -16,6 +16,41 @@ def test_health():
     assert response.json()["status"] == "ok"
 
 
+def test_ready_reports_database_state(monkeypatch):
+    from app.api import routes
+
+    async def up() -> bool:
+        return True
+
+    async def down() -> bool:
+        return False
+
+    monkeypatch.setattr(routes, "ping", up)
+    response = client.get("/api/health/ready")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "database": "up"}
+
+    monkeypatch.setattr(routes, "ping", down)
+    response = client.get("/api/health/ready")
+    assert response.status_code == 503
+    assert response.json()["status"] == "degraded"
+
+
+def test_security_headers_present():
+    response = client.get("/api/health")
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["referrer-policy"] == "same-origin"
+
+
+def test_docs_disabled_by_env(monkeypatch):
+    from app import main
+
+    monkeypatch.setenv("SHITYO_DISABLE_DOCS", "1")
+    assert main._docs_disabled() is True
+    monkeypatch.setenv("SHITYO_DISABLE_DOCS", "0")
+    assert main._docs_disabled() is False
+
+
 def test_catalog_lists_models():
     response = client.get("/api/catalog")
     assert response.status_code == 200

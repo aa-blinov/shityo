@@ -11,6 +11,7 @@ from functools import cache
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query
+from fastapi.responses import JSONResponse
 
 from ..core.sizes import grid_for
 from ..core.validation import validate
@@ -33,6 +34,7 @@ from .schemas import (
     ValidateResponse,
 )
 from ..export.layout import print_pages, MIN_OVERLAP_MM, MARGIN_MM
+from ..store.db import ping
 
 router = APIRouter(prefix="/api")
 
@@ -52,6 +54,14 @@ def _parse_json(raw: str | None, label: str) -> dict:
 @router.get("/health")
 def health() -> dict:
     return {"status": "ok", "version": "0.1.0"}
+
+
+@router.get("/health/ready")
+async def ready():
+    """Готовность принимать запросы хранилища: база отвечает или 503."""
+    if not await ping():
+        return JSONResponse(status_code=503, content={"status": "degraded", "database": "down"})
+    return {"status": "ok", "database": "up"}
 
 
 def _effective_measurements(item: dict, measurements: dict) -> dict:

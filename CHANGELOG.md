@@ -6,12 +6,23 @@ All notable changes to Shityo are recorded here. Dates use the release date.
 
 ### Added
 
+- Production Docker deployment: backend and frontend images plus
+  `docker-compose.prod.yml` with authenticated MongoDB, internal-only
+  backend, healthchecks and log rotation.
+- Database readiness endpoint `GET /api/health/ready` (503 when MongoDB is
+  down); `/api/health` stays a plain liveness probe.
+- `SHITYO_DISABLE_DOCS=1` hides the FastAPI docs and OpenAPI schema; prod
+  compose sets it together with secure session cookies.
+- Security headers (`X-Content-Type-Options`, `Referrer-Policy`) on API and
+  frontend responses.
 - Bootstrap and local launcher scripts for a fresh checkout.
 - Wrapper for the pinned house-style checker in local development.
 - Public repository infrastructure, locked dependencies and golden-repo checks.
 
 ### Fixed
 
+- The production frontend proxy only forwards `/api` and `/api/...`, times
+  out a hung backend after 120 s, and drains connections on SIGTERM/SIGINT.
 - CI browser tests use the runner's Python instead of a missing virtualenv.
 - Dependabot now targets the actual frontend and e2e npm projects.
 

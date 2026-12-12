@@ -1,0 +1,71 @@
+# Прод-деплой: mongo с аутентификацией (порты наружу закрыты), бэкенд
+# только внутри сети compose, фронтенд на loopback за HTTPS-прокси.
+# Перед первым запуском: cp .env.prod.example .env и задайте MONGO_PASSWORD.
+services:
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-shityo}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?Set MONGO_PASSWORD in .env (see .env.prod.example)}
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh -u "$$MONGO_INITDB_ROOT_USERNAME" -p "$$MONGO_INITDB_ROOT_PASSWORD"
+          --authenticationDatabase admin --quiet --eval "db.adminCommand('ping').ok"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    logging: &default-logging
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      MONGO_URL: mongodb://${MONGO_USER:-shityo}:${MONGO_PASSWORD:?Set MONGO_PASSWORD in .env (see .env.prod.example)}@mongo:27017/shityo?authSource=admin
+      MONGO_DB: shityo
+      COOKIE_SECURE: "1"
+      SHITYO_DISABLE_DOCS: "1"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    expose:
+      - "8000"
+    logging: *default-logging
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "5173"
+      BACKEND_ORIGIN: http://backend:8000
+      # Задайте публичный origin, если фронт смотрит наружу не напрямую:
+      # ORIGIN: https://shityo.example.com
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8080}:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+    logging: *default-logging
+
+volumes:
+  mongo-data: {}
