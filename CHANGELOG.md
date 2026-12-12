@@ -14,6 +14,15 @@ All notable changes to Shityo are recorded here. Dates use the release date.
 - English screenshots in `docs/screenshots/` (editor, home, clients, guide,
   block passports, sign-in) with a reproducible `npm run screenshots`
   script that also audits visible text for leftover Russian.
+- Coded API errors: `detail` carries `{code, message, params}` and the
+  frontend translates by `error.<code>` dictionary keys, so backend error
+  texts (auth, records, drafts) render in the selected UI language.
+- GitHub Pages landing page in English (`site/`, workflow `pages.yml`),
+  also set as the repository homepage.
+- Dependency refresh merged from Dependabot, including the SvelteKit 3 /
+  Vite 8 / Tailwind CSS 4 migration (kit config in `vite.config.ts`,
+  `$lib` kept as an explicit alias, env via `src/env.ts`), Python
+  dependencies with Ruff 0.17, and updated GitHub Actions.
 
 ## [0.2.0] - 2026-12-12
 
