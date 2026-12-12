@@ -55,8 +55,13 @@ finished fabric. Tops take the waist-to-hip length from the client's measurement
 
 ![A saved design in the editor](docs/screenshots/editor.png)
 
+![Orders in progress and the block catalogue](docs/screenshots/home.png)
+
 The editor supports desktop, laptop and tablet workspaces. Phone panels open
-over the drawing. See [the screenshot index](docs/screenshots/README.md).
+over the drawing. The interface is localized in Russian and English; the
+browser language picks the default, and the atelier can switch it in
+settings. See [the screenshot index](docs/screenshots/README.md) for the
+client registry, guide and block-passport screenshots.
 
 ## Configuration
 

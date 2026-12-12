@@ -328,9 +328,14 @@
 		mobileTimer = setTimeout(() => commitMobile(value), 200);
 	}
 	const selectedPiece = $derived(pieces.find((p) => p.id === store.selectedPieceId) ?? pieces[0]);
+	// Бэкенд отдаёт русское имя детали; в словаре оно переводится по piece.<id>.
+	function pieceName(piece: { id: string; name: string }): string {
+		const key = `piece.${piece.id}`;
+		return hasKey(key) ? $t(key) : piece.name;
+	}
 	const measureSummary = $derived(
 		selectedPiece
-			? `${selectedPiece.name} ${fmt(selectedPiece.bbox.width / 10)} × ${fmt(selectedPiece.bbox.height / 10)} ${$t('unit.cm')}`
+			? `${pieceName(selectedPiece)} ${fmt(selectedPiece.bbox.width / 10)} × ${fmt(selectedPiece.bbox.height / 10)} ${$t('unit.cm')}`
 			: ''
 	);
 
@@ -553,7 +558,7 @@
 					<div class="readout" data-testid="canvas-readout">
 						{#each pieces as piece (piece.id)}
 							<span class="readout-item" class:on={store.selectedPieceId === piece.id}>
-								<span class="readout-name">{piece.name}</span>
+								<span class="readout-name">{pieceName(piece)}</span>
 								<span class="num">{fmt(piece.bbox.width / 10)} × {fmt(piece.bbox.height / 10)}</span>
 							</span>
 						{/each}

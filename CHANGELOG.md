@@ -4,6 +4,17 @@ All notable changes to Shityo are recorded here. Dates use the release date.
 
 ## [Unreleased]
 
+### Added
+
+- Full English localization of the remaining Russian surfaces: the pattern
+  glossary (64 terms with definitions and sources, `glossary.en.json`),
+  block-passport check titles, sources, methods and notes, seam edge labels
+  and piece names in the editor readout. The default locale now follows the
+  browser language when no preference is saved.
+- English screenshots in `docs/screenshots/` (editor, home, clients, guide,
+  block passports, sign-in) with a reproducible `npm run screenshots`
+  script that also audits visible text for leftover Russian.
+
 ## [0.2.0] - 2026-12-12
 
 ### Added

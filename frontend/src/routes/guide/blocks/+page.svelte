@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Crumbs from '$lib/components/Crumbs.svelte';
-	import { hasKey, t } from '$lib/i18n';
+	import { hasKey, locale, t } from '$lib/i18n';
 	import { getBlocksReport, type BlockCheckRow, type BlockReport } from '$lib/api';
 
 	/**
@@ -26,8 +26,50 @@
 	const blockName = (report: BlockReport) =>
 		hasKey(`model.${report.block}.name`) ? $t(`model.${report.block}.name`) : report.name;
 
+	/**
+	 * Известные русские заметки паспорта в английском интерфейсе: ключей под
+	 * свободный текст нет, поэтому карта по исходной строке; новую заметку
+	 * в паспорте сюда добавляют вместе с переводом.
+	 */
+	const NOTE_EN: Record<string, string> = {
+		'посадка оката': 'sleeve-cap ease',
+		'посадка плеча спинки': 'back shoulder ease-in',
+		'Пройма опускается под широкий рукав пальто: ширина рукава не больше 0,78 высоты оката (ADR-027)':
+			'Armhole lowered for a wide coat sleeve: sleeve width no more than 0.78 of cap height (ADR-027)',
+		'Сорочка на бретелях: пройма опущена на 3,5 см под открытый лиф':
+			'Camisole on straps: armhole lowered by 3.5 cm under the open bodice',
+		'Трикотаж без застёжки: горловина шире на запас 5 см, чтобы проходила голова':
+			'Knitwear without fastening: neckline widened by a 5 cm allowance so the head passes'
+	};
+	const noteText = (text: string) => ($locale === 'en' ? (NOTE_EN[text] ?? text) : text);
+
+	/** Подписи срезов у бэкенда русские («sleeve.окат»); в EN показываем перевод. */
+	const EDGE_EN: Record<string, string> = {
+		'бок': 'side',
+		'верх стойки': 'top of collar stand',
+		'горловина': 'neckline',
+		'ластовица': 'gusset',
+		'окат': 'sleeve cap',
+		'перед': 'front',
+		'плечо': 'shoulder',
+		'пройма': 'armhole',
+		'спинка': 'back',
+		'стойка': 'collar stand',
+		'шаг': 'inseam',
+		'шов чашки': 'cup seam'
+	};
+	const edgeText = (label: string) => ($locale === 'en' ? (EDGE_EN[label] ?? label) : label);
+
+	const sourceText = (row: BlockCheckRow) =>
+		row.key && hasKey(`blocks.checksrc.${row.key}`) ? $t(`blocks.checksrc.${row.key}`) : row.source;
+
 	/** «sleeve.окат / front.пройма + back.пройма» - названиями деталей. */
 	function rowName(row: BlockCheckRow): string {
+		if (row.key === 'grid') {
+			const count = row.name.match(/\d+/)?.[0] ?? row.name;
+			return $t('blocks.check.grid', { count });
+		}
+		if (row.key && hasKey(`blocks.check.${row.key}`)) return $t(`blocks.check.${row.key}`);
 		if (row.level !== 'seam') return row.name;
 		return row.name
 			.split(' / ')
@@ -37,23 +79,33 @@
 					.map((ref) => {
 						const dot = ref.indexOf('.');
 						const piece = ref.slice(0, dot);
-						return `${hasKey(`piece.${piece}`) ? $t(`piece.${piece}`) : piece}: ${ref.slice(dot + 1)}`;
+						return `${hasKey(`piece.${piece}`) ? $t(`piece.${piece}`) : piece}: ${edgeText(ref.slice(dot + 1))}`;
 					})
 					.join(' + ')
 			)
 			.join(' / ');
 	}
 
+	const numText = (v: number) => String(v).replace('.', $locale === 'en' ? '.' : ',');
+	const unitText = (row: BlockCheckRow) =>
+		$locale === 'en' ? (row.unit === 'см' ? 'cm' : row.unit === 'мм' ? 'mm' : row.unit) : row.unit;
+
 	function value(row: BlockCheckRow): string {
 		if (row.actual === null) return '';
-		return `${String(row.actual).replace('.', ',')} ${row.unit}`;
+		return `${numText(row.actual)} ${unitText(row)}`;
 	}
 
 	function norm(row: BlockCheckRow): string {
 		if (!row.expected) return '';
-		const [low, high] = row.expected.map((v) => String(v).replace('.', ','));
-		return low === high ? `${low} ${row.unit}` : `${low}…${high} ${row.unit}`;
+		const low = numText(row.expected[0]);
+		const high = numText(row.expected[1]);
+		return low === high ? `${low} ${unitText(row)}` : `${low}…${high} ${unitText(row)}`;
 	}
+
+	const methodText = (report: BlockReport) =>
+		hasKey(`blocks.method.${report.block}`) ? $t(`blocks.method.${report.block}`) : report.source.method;
+	const notesText = (report: BlockReport) =>
+		hasKey(`blocks.notes.${report.block}`) ? $t(`blocks.notes.${report.block}`) : report.source.notes;
 </script>
 
 <svelte:head>
@@ -85,7 +137,7 @@
 				<span class="registry-muted summary-counts">{$t('blocks.summary', report.counts)}</span>
 				<span class="state" class:bad={!report.ok}>{report.ok ? $t('blocks.status.ok') : $t('blocks.status.fail')}</span>
 			</summary>
-			<p class="method">{report.source.method}{report.source.notes ? `. ${report.source.notes}` : ''}</p>
+			<p class="method">{methodText(report)}{notesText(report) ? `. ${notesText(report)}` : ''}</p>
 			<table>
 				<thead>
 					<tr>
@@ -101,8 +153,8 @@
 						<tr class={row.status}>
 							<td>
 								{rowName(row)}
-								{#if row.note}<span class="note">{row.note}</span>{/if}
-								{#if row.source}<span class="note">{row.source}</span>{/if}
+								{#if row.note}<span class="note">{noteText(row.note)}</span>{/if}
+								{#if row.source}<span class="note">{sourceText(row)}</span>{/if}
 							</td>
 							<td class="registry-muted">{row.figure === 'вся сетка' ? $t('blocks.wholeGrid') : row.figure}</td>
 							<td class="num">{value(row)}</td>

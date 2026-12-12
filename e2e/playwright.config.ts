@@ -37,7 +37,9 @@ export default defineConfig({
       })),
     },
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // Тесты написаны по русскому интерфейсу: браузерная локаль зафиксирована,
+  // иначе restoreLocale выберет язык по языку браузера CI.
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], locale: 'ru-RU' } }],
   webServer: [
     {
       command: `"${python}" -m uvicorn app.main:app --app-dir "${path.join(repoRoot, 'backend')}" --port ${apiPort}`,

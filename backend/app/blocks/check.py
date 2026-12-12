@@ -44,6 +44,8 @@ class Row:
     unit: str = "см"
     source: str = ""
     note: str = ""
+    # Ключ проверки для перевода названия на фронте (blocks.check.<key>).
+    key: str = ""
 
 
 @dataclass
@@ -261,6 +263,7 @@ def check_block(block_id: str, full_grid: bool = True) -> Report:
             f"Сборка на {len(grid)} размерах сетки",
             "fail" if failed_sizes else "ok",
             note="; ".join(failed_sizes[:3]),
+            key="grid",
         )
     )
     for seam in passport.seams:
@@ -309,6 +312,7 @@ def check_block(block_id: str, full_grid: bool = True) -> Report:
                         figure["designation"],
                         source=spec.get("source", ""),
                         note=f"не измерить: {exc}",
+                        key=check_id,
                     )
                 )
                 continue
@@ -325,6 +329,7 @@ def check_block(block_id: str, full_grid: bool = True) -> Report:
                     spec.get("unit", "см"),
                     spec.get("source", ""),
                     spec.get("accepted", "") if status == "accepted" else "",
+                    key=check_id,
                 )
             )
     return report

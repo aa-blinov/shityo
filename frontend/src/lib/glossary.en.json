@@ -1,0 +1,442 @@
+{
+  "lekalo": {
+    "term": "Pattern piece (template)",
+    "short": "A rigid template of a piece (cardboard, plastic) with notches, grainline and markings; fabric is cut from it.",
+    "full": "A pattern piece is made by tracing the edge contours from the working pattern drawing onto cardboard or a polymer sheet. The grainline direction and its allowed deviation, construction lines, markings, notches along the edges and planned technological deformations (ease-in, stretching-out) are marked on it. Pattern pieces are distinguished for main, derived and auxiliary pieces, and by use — reference templates and working pattern pieces.",
+    "source": "Kuzmichev V.E., Akhmedulova N.I., Yudina L.P., “Garment Construction”, section “Terminology of the technical construction stage”",
+    "ui": "The pieces on the drawing are the pattern pieces. Printing at 1:1 gives them at full size: the Print button at the top right or Ctrl+P."
+  },
+  "vykroyka": {
+    "term": "Paper pattern",
+    "short": "A paper template from which garment parts, such as a sleeve or a collar, are cut out.",
+    "full": "An explanatory dictionary defines a paper pattern as a sample cut from paper from which parts of clothing or footwear are cut (for example, the pattern of a sleeve or a collar).",
+    "source": "Ushakov's Explanatory Dictionary, entry “Vykroika”, academic.ru"
+  },
+  "chertezh_konstrukcii": {
+    "term": "Construction drawing",
+    "short": "The garment pieces built in a shared basic grid with construction points, lines and notches.",
+    "full": "A construction drawing is a set of pieces coordinated in a basic grid, with construction points, lines and control matching marks indicated. A drawing on which the main garment pieces are built in the basic grid is called a block construction drawing. By development stage, a basic construction (BC) and a model construction (MC) are distinguished.",
+    "source": "Kuzmichev V.E., Akhmedulova N.I., Yudina L.P., “Garment Construction”, section “Terminology of the construction and constructive modelling stage”"
+  },
+  "bazovaya_konstrukciya": {
+    "term": "Basic construction (block)",
+    "short": "The construction block supplemented with centre, side and other vertical division lines; without style details.",
+    "full": "Construction starts from the basic grid and the upper contour lines (neckline, shoulder, armhole, darts; on a sleeve — the sleeve cap); this is the block construction. When construction levels and vertical division lines are applied to it (centre-back and centre-front lines, side and inner vertical lines, on a sleeve — all lengthwise lines), the result is the basic construction. Style elements are not developed on it yet.",
+    "source": "Kuzmichev V.E., Akhmedulova N.I., Yudina L.P., “Garment Construction”, section “Types of construction drawings”",
+    "ui": "The catalogue on the home page holds basic constructions. A project starts from a chosen block, which is then drafted from the measurements.",
+    "abbr": "BC"
+  },
+  "modelnaya_konstrukciya": {
+    "term": "Model construction",
+    "short": "A basic construction with style lines: front edge, fastening, pockets, pleats, drapes, refined neckline and armhole.",
+    "full": "A model construction (also the basic form of a construction) is a basic construction carrying style division lines and decorative elements: the front edge, fastening, pockets, pleats and drapes, with the neckline, shoulder and armhole lines refined. In its development, the eases laid into the basic construction are checked first, then adjusted to the required volume-and-silhouette form and the inner division lines are designed.",
+    "source": "Kuzmichev V.E., Akhmedulova N.I., Yudina L.P., “Garment Construction”, section “Types of construction drawings”",
+    "ui": "Style (neckline, length, sleeve) and fit change in the left panel — the block becomes a model.",
+    "abbr": "MC"
+  },
+  "emko_sev": {
+    "term": "EMKO SEV",
+    "short": "The Unified Method of garment construction of the SEV (CMEA) countries: a calculation-and-analysis system for building basic and model constructions.",
+    "full": "EMKO SEV developed the EMKO TsNIIShP method by generalising the experience of the Council for Mutual Economic Assistance member countries, and was adapted for CAD. Input data: standardised size features of standard figures (26 primary and 14 control), a single algorithm for men's, women's and children's clothing, formulas for the construction parameters of basic and model constructions, a system of eases, allowances and tolerances, allowance for material properties and a unified grading system.",
+    "source": "Kuzmichev V.E., Akhmedulova N.I., Yudina L.P., “Garment Construction”, section “Calculation-and-graphic methods”",
+    "ui": "Block formulas and sources are described in docs/SIZING.md.",
+    "abbr": "EMKO SEV"
+  },
+  "razmer": {
+    "term": "Size (per GOST)",
+    "short": "Determined by the third bust girth; neighbouring sizes differ by 4 cm.",
+    "full": "Size is determined by the horizontal bust girth: for women at the level of the bust points, for men at the nipple points; the size interval is 4 cm. A standard figure of the base size is denoted by three numbers: height, third bust girth and the fullness feature (for women — hip girth allowing for the protruding abdomen).",
+    "source": "Kuzmichev V.E., Akhmedulova N.I., Yudina L.P., “Garment Construction”, section “The Russian classification of standard figures”",
+    "ui": "The standard size is chosen in the left panel under “Measurements”, or when creating a project. Size is half the bust girth."
+  },
+  "rost": {
+    "term": "Height, height group",
+    "short": "Body height from the floor to the crown; neighbouring heights in the standard differ by 6 cm.",
+    "full": "Height (body length) is the height of the crown point above the floor, the first leading size feature. GOST 31396-2009 sets the interval between standard figures by height at 6 cm and the women's height range at 152–182 cm; standard figures in the standard are classified by heights, sizes and fullness groups.",
+    "source": "GOST 31396-2009 “Classification of standard women's figures by heights, sizes and fullness groups for garment design”",
+    "ui": "The height group is chosen next to the size: women 152–182 cm (GOST 31396), men 158–200 cm (GOST 31399), step 6 cm.",
+    "abbr": "H"
+  },
+  "polnotnaya_gruppa": {
+    "term": "Fullness group",
+    "short": "A group of figures with the same bust-to-hip ratio (for men — bust-to-waist).",
+    "full": "Women's fullness is determined by hip girth allowing for the protruding abdomen, men's by waist girth. In the new typology of women, subgroups by bust girth 80–104 and 108–132 cm are distinguished inside the fullness groups. Constructions are developed for base sizes, and other sizes and heights are obtained by grading.",
+    "source": "Kuzmichev V.E., Akhmedulova N.I., Yudina L.P., “Garment Construction”, section “The Russian classification of standard figures”"
+  },
+  "tipovaya_figura": {
+    "term": "Standard figure",
+    "short": "A standard figure with given height, bust girth and hip girth; mass clothing is sewn for it.",
+    "full": "Per GOST 31396-2009, a standard women's figure is defined by three leading features: height, third bust girth and hip girth allowing for the protruding abdomen. The standard establishes 356 standard figures in six fullness groups with intervals of 6 cm by height and 4 cm by bust and hip girths, and tables of the remaining size features for each figure.",
+    "source": "GOST 31396-2009 “Classification of standard women's figures by heights, sizes and fullness groups for garment design”",
+    "ui": "Under the size grid the standard figure designation is shown, for example 176-100-88."
+  },
+  "poluobhvat": {
+    "term": "Half-girth",
+    "short": "Half of a measured girth; the drawing builds one half of the garment, so half the measurement is written down.",
+    "full": "Girths are measured in full, but half-girths (Sh, Sg1, Sg2, Sg3, St, Sb), widths and centre-to-centre distances are recorded at half size. The letter S in a designation means half-girth, O means girth; the lowercase letters refine the zone, for example Sh is the neck half-girth.",
+    "source": "Dubitskaya T.A., “Constructing and modelling garments from a sketch”, lecture course part 1, Omsk branch of VSNI, 2017",
+    "abbr": "S"
+  },
+  "sg3": {
+    "term": "Third bust half-girth",
+    "short": "Half of the horizontal girth at the bust points (for men — at the nipples).",
+    "full": "The tape is placed horizontally around the torso: for women at the bust points, for men at the nipple points, and closed at the front on the right side of the chest; half the measurement is recorded. The third bust girth is one of the leading size features for both women and men.",
+    "source": "Dubitskaya T.A., “Constructing and modelling garments from a sketch”, lecture course part 1, Omsk branch of VSNI, 2017",
+    "ui": "In the dress, vest and coat blocks this is the “Bust half-girth” measurement. Knitwear and shirts take the full bust girth — twice as much.",
+    "abbr": "Sg3"
+  },
+  "sg2": {
+    "term": "Second bust half-girth",
+    "short": "The girth through the shoulder blades and armpits at the back and the bust points at the front, halved.",
+    "full": "At the back the tape lies horizontally, touching the back corners of the armpits with its upper edge, passes through the armpits, and at the front over the bust points (for men — the nipple points); half is recorded. The first and second bust girths are taken one after another without shifting the tape on the back.",
+    "source": "Dubitskaya T.A., “Constructing and modelling garments from a sketch”, lecture course part 1, Omsk branch of VSNI, 2017",
+    "abbr": "Sg2"
+  },
+  "dts": {
+    "term": "Back waist length",
+    "short": "From the side neck base point to the waistline at the back, parallel to the spine.",
+    "full": "Dts2 is measured from the neck base point to the waistline parallel to the spine; Dts1 from the cervical point (seventh cervical vertebra) to the waist along the spine. For precise balance measurements, the position of the waistline and the shoulder seam is fixed in advance. The difference between back and front waist lengths characterises the front-to-back balance.",
+    "source": "Dubitskaya T.A., “Constructing and modelling garments from a sketch”, lecture course part 1, Omsk branch of VSNI, 2017",
+    "ui": "The “Back waist length” measurement; in knitwear and shirts it is called “Neck to waist”.",
+    "abbr": "Dts"
+  },
+  "dtp": {
+    "term": "Front waist length",
+    "short": "From the side neck base point over the bust point to the waistline at the front.",
+    "full": "Dtp2 for women is measured from the neck base point over the bust point to the waist horizontal; for men over the nipple point. Bust height is taken at the same time. Comparing Dtp and Dts with standard values reveals the figure posture.",
+    "source": "Dubitskaya T.A., “Constructing and modelling garments from a sketch”, lecture course part 1, Omsk branch of VSNI, 2017",
+    "ui": "The “Front waist length” measurement. Its difference from the back length sets the bust dart in women's garments.",
+    "abbr": "Dtp"
+  },
+  "vg": {
+    "term": "Bust height",
+    "short": "From the side neck base point to the bust point.",
+    "full": "Vg2 is measured from the neck base point to the bust point at the same time as the front waist length (Dtp2).",
+    "source": "Dubitskaya T.A., “Constructing and modelling garments from a sketch”, lecture course part 1, Omsk branch of VSNI, 2017",
+    "ui": "The “Bust height” measurement: the dart is directed to the bust point by it.",
+    "abbr": "Vg"
+  },
+  "cg": {
+    "term": "Bust centre",
+    "short": "Half the horizontal distance between the bust points.",
+    "full": "Cg is measured only for women, horizontally between the bust points, and half the measurement is recorded.",
+    "source": "Dubitskaya T.A., “Constructing and modelling garments from a sketch”, lecture course part 1, Omsk branch of VSNI, 2017",
+    "ui": "The “Bust centre” measurement — the width position of the bust point.",
+    "abbr": "Cg"
+  },
+  "shp": {
+    "term": "Shoulder slope width",
+    "short": "From the side neck base point to the shoulder tip point.",
+    "full": "Shp is measured from the neck base point to the shoulder tip point and recorded in full. For figures with narrow shoulders or fat deposits on the outer shoulder, the measurement is increased so the figure looks more proportional. On the drawing, the shoulder edge length (with dart allowance or ease) is laid off from Shp.",
+    "source": "Dubitskaya T.A., “Constructing and modelling garments from a sketch”, lecture course part 1, Omsk branch of VSNI, 2017",
+    "ui": "In the dress, vest and coat blocks this is the “Shoulder length” measurement; in knitwear and shirts the shoulder seam is built from the back shoulder width.",
+    "abbr": "Shp"
+  },
+  "op": {
+    "term": "Biceps girth",
+    "short": "The girth of the arm in its upper part, perpendicular to the arm axis.",
+    "full": "Op is measured perpendicular to the arm axis, closing the tape on the outer surface of the arm. For a full arm, the fat deposit location is noted: the sleeve construction and the distribution of sleeve-cap ease depend on it. The sleeve width at the top equals Op plus the Pop ease.",
+    "source": "Dubitskaya T.A., “Constructing and modelling garments from a sketch”, lecture course part 1, Omsk branch of VSNI, 2017",
+    "ui": "The “Biceps girth” measurement: the sleeve is built from it, and the armhole deepens if the sleeve does not fit.",
+    "abbr": "Op"
+  },
+  "vs": {
+    "term": "Seat height (depth)",
+    "short": "From the side waistline to the seat plane when a person sits on a hard chair.",
+    "full": "Vs is the distance from the waistline to the horizontal seat plane; it is measured at the side with the person sitting on a chair with a flat hard seat. In GOST 31396-2009 this feature is called “distance from the waistline to the seat plane”. The measurement is needed for trousers.",
+    "source": "Dubitskaya T.A., “Constructing and modelling garments from a sketch”, lecture course part 1, Omsk branch of VSNI, 2017",
+    "abbr": "Vs"
+  },
+  "dn": {
+    "term": "Inseam length",
+    "short": "From the crotch to the floor along the inner leg.",
+    "full": "Dn is measured along the inner surface of the leg from the crotch to the floor. In the manual the feature belongs to supplementary measurements; it is also present in GOST 31396-2009.",
+    "source": "Dubitskaya T.A., “Constructing and modelling garments from a sketch”, lecture course part 1, Omsk branch of VSNI, 2017",
+    "abbr": "Dn"
+  },
+  "pribavka_na_svobodnoe_obleganie": {
+    "term": "Ease allowance (wearing ease)",
+    "short": "The difference between garment size and body size at a zone: room for breathing, movement and silhouette.",
+    "full": "Ease allowance is the difference between the inner dimension of the garment at a zone and the corresponding body dimension. It consists of a minimally necessary part (technical: breathing, movement, air layer, thickness of the material package) and a decorative-constructive part that sets the silhouette and is refined at fittings. Minimum width eases: about 2 cm for a dress, 3 cm for a jacket, 4 cm for a demi-season coat.",
+    "source": "Trutchenko L.I., “Women's Garment Construction”, section 3.4 “Eases and allowances in clothing”",
+    "ui": "The Fit preset in the left panel sets all eases at once; each can be adjusted manually in the “Ease & fit” section.",
+    "abbr": "Ps"
+  },
+  "pribavka_po_grudi": {
+    "term": "Bust ease",
+    "short": "Ease added to the garment width at bust level; it sets volume and silhouette and is distributed over back, armhole and front.",
+    "full": "Pg is the ease added to the garment width at bust level; in the manual it is named the main ease, determining the silhouette. Guidelines for a dress: fitted silhouette 4.5–5.5 cm, semi-fitted 5.5–6.5 cm, straight 6.5–7.5 cm; values are larger for jackets and coats. When drafting, Pg is often split by zone: back 0.2–0.3 Pg, armhole 0.5–0.8 Pg, front 0–0.2 Pg.",
+    "source": "Trutchenko L.I., “Women's Garment Construction”, section 3.4 “Eases and allowances in clothing”",
+    "ui": "The “Ease & fit” section: bust ease. Fit presets from fitted to oversized scale it.",
+    "abbr": "Pg"
+  },
+  "pribavka_po_talii": {
+    "term": "Waist ease",
+    "short": "Ease added to the garment width at the waist; the smaller it is, the closer the garment fits.",
+    "full": "Pt sets the garment freedom at the waistline and is closely tied to the silhouette. In the manual it is calculated from the bust ease: for a fitted silhouette about 0.4–0.6 Pg, for a semi-fitted 0.6–1.0 Pg, for a straight silhouette and trapeze — per the style.",
+    "source": "Trutchenko L.I., “Women's Garment Construction”, section 3.4 “Eases and allowances in clothing”",
+    "abbr": "Pt"
+  },
+  "pribavka_po_bedram": {
+    "term": "Hip ease",
+    "short": "Ease added to the garment width at hip level; depends on the style silhouette.",
+    "full": "Pb is the wearing ease added to the garment width at hip level. In the manual it is related to the bust ease: for a fitted silhouette about 0.2–0.5 Pg, for a semi-fitted 0.4–0.6 Pg, for a straight silhouette and trapeze — per the style. It is used both in upper-body garments (the hip level of the bodice) and in lower-body garments (skirts, trousers).",
+    "source": "Trutchenko L.I., “Women's Garment Construction”, section 3.4 “Eases and allowances in clothing”",
+    "abbr": "Pb"
+  },
+  "pribavka_k_shirine_spinki": {
+    "term": "Ease to back width",
+    "short": "The part of the total bust ease that falls on the back width.",
+    "full": "The ease to the third bust half-girth is distributed during drafting between back width (Pshs), armhole width (Pshpr) and front width (Pshg). The back width on the drawing equals the “back width” size feature plus Pshs. Zone eases are set either in centimetres or as fractions of the total bust ease.",
+    "source": "Kuzmichev V.E., Akhmedulova N.I., Yudina L.P., “Garment Construction”, section “Eases to the main size features”",
+    "abbr": "Pshs"
+  },
+  "pribavka_na_svobodu_proymy": {
+    "term": "Armhole ease (to armhole depth)",
+    "short": "Ease lowering the bottom of the armhole below the armpit; it defines the armhole depth.",
+    "full": "Pspr is the ease added to armhole depth. Approximate values for women's clothing: dress 1.5–2.5 cm, jacket 2.5–3.0 cm, demi-season coat 3.0–4.0 cm, winter coat 3.5–4.5 cm. The thicker the material package, the larger the ease.",
+    "source": "Trutchenko L.I., “Women's Garment Construction”, section 3.4 “Eases and allowances in clothing”",
+    "abbr": "Pspr"
+  },
+  "siluet": {
+    "term": "Silhouette",
+    "short": "The visual contour of the garment's volumetric shape: fitted, semi-fitted, straight, loose, “trapeze”.",
+    "full": "Silhouette is the planar visual perception of the garment's volumetric shape bounded by its contour. Classic varieties: fitted (waisted), semi-fitted, straight, loose, “trapeze”. The silhouette is influenced by the side seam position, the shoulder line (natural, dropped, etc.), the armhole depth level and the hem line shape; constructively it is set by the choice of eases.",
+    "source": "Trutchenko L.I., “Women's Garment Construction”, section 3.5 “External form and construction of women's clothing”",
+    "ui": "Fit presets: fitted, classic, relaxed, oversized."
+  },
+  "siluet_prilegayushchiy": {
+    "term": "Fitted silhouette",
+    "short": "The garment fits the waist closely; the total waist dart intake is calculated.",
+    "full": "A fitted silhouette is distinguished by the degree of fit at the waistline; the bodice and skirt volumes may differ. In fitted-silhouette garments the total intake of darts at the waistline is calculated: St + Pt (allowing for the centre-back deviation) is subtracted from the grid width at the waist.",
+    "source": "Dubitskaya T.A., “Constructing and modelling garments from a sketch”, lecture course part 1, Omsk branch of VSNI, 2017"
+  },
+  "siluet_poluprilegayushchiy": {
+    "term": "Semi-fitted silhouette",
+    "short": "The garment is moderately waisted; waist dart intakes are taken from tables rather than calculated.",
+    "full": "A semi-fitted silhouette differs in its degree of waisting. In garments of this silhouette the total dart intake at the waistline is not calculated: dart intakes are taken from recommended table values.",
+    "source": "Dubitskaya T.A., “Constructing and modelling garments from a sketch”, lecture course part 1, Omsk branch of VSNI, 2017"
+  },
+  "siluet_pryamoy": {
+    "term": "Straight silhouette",
+    "short": "A garment without a pronounced waist, with more or less freedom at the waist and hips.",
+    "full": "A straight silhouette has more or less fitting freedom at the waist and hip lines. When drafting, the back and front widths at the bottom equal the width under the armhole or are 1–2 cm larger (for dresses), and in garments of large and medium volume the side edges are drawn as straight lines.",
+    "source": "Dubitskaya T.A., “Constructing and modelling garments from a sketch”, lecture course part 1, Omsk branch of VSNI, 2017"
+  },
+  "spushchennaya_liniya_plecha": {
+    "term": "Dropped shoulder line",
+    "short": "The armhole is shifted down from the shoulder point onto the arm; the sleeve cap is shallow, almost without ease.",
+    "full": "With a dropped armhole, the sleeve-to-bodice joining line is shifted down from the shoulder point and the upper armhole section is straightened. The upper part of such a sleeve cap is shallow, and the matching zone with the lower armhole is limited or absent.",
+    "source": "Kuzmichev V.E., Akhmedulova N.I., Yudina L.P., “Garment Construction”, chapter 11 “Construction analysis and the volume-silhouette shape of upper-body garments”",
+    "ui": "In the oversized fit the shoulder seam moves onto the arm and the sleeve shortens by the same amount."
+  },
+  "pripusk_na_shov": {
+    "term": "Seam allowance",
+    "short": "Fabric reserve beyond the seam line; the width depends on the seam type, edge curvature and fabric fraying.",
+    "full": "The construction drawing is built without allowances; seam and hem allowances are added when making pattern pieces. The allowance value depends on the seam type (plain, turned-edge, etc.), edge curvature, material fraying and finishing method. Guidelines for a dress and blouse: joining seams 1.0–1.2 cm, turned-edge seams 0.5–0.7 cm, sleeve setting 1.0–1.2 cm; for a jacket and coat plain seams about 1.0 cm, hem allowance 3–4 cm.",
+    "source": "Trutchenko L.I., “Women's Garment Construction”, section 12.2.2 “Allowing for technological allowances”",
+    "ui": "On the drawing the dashed line around a piece is the cut edge with allowance. The “Allowance” layer in the layers menu."
+  },
+  "srez": {
+    "term": "Edge (cut edge)",
+    "short": "The edge of a cut piece from corner to corner or to a notch; named by its place on the figure.",
+    "full": "Edges are the contours of a piece cut from fabric, paper or another material, from corner to corner or to a control mark. Each edge is characterised by its name, configuration, length and technological deformation value. Names are given by position relative to the figure: shoulder, side, centre, neckline edge, hem edge, elbow and front edges on a sleeve.",
+    "source": "Kuzmichev V.E., Akhmedulova N.I., Yudina L.P., “Garment Construction”, section “Principles for naming piece edges”"
+  },
+  "plechevoy_srez": {
+    "term": "Shoulder edge (shoulder seam)",
+    "short": "The back and front edge above the shoulder slope; when sewn it forms the shoulder seam.",
+    "full": "The shoulder edge of the back and front lies above the shoulder slope of the figure. Joining the shoulder edges of back and front forms the shoulder seam. An edge is named by its position relative to the figure surface, as with other main edges (side, centre, neckline).",
+    "source": "Kuzmichev V.E., Akhmedulova N.I., Yudina L.P., “Garment Construction”, section “Principles for naming piece edges”"
+  },
+  "gorlovina": {
+    "term": "Neckline",
+    "short": "The cutout around the neck: the back and front edge at the neck base.",
+    "full": "The neckline edge of the back and front lies near the line where the torso transitions into the neck. On the front, the section joining the under-collar at the break also keeps the name “neckline edge”.",
+    "source": "Kuzmichev V.E., Akhmedulova N.I., Yudina L.P., “Garment Construction”, section “Principles for naming piece edges”"
+  },
+  "nadsechka": {
+    "term": "Notch (control mark)",
+    "short": "A mark on an edge by which pieces are aligned when sewing without shifting.",
+    "full": "Notches are control marks on pattern contours, needed to join pieces correctly without shifting. On drawings they are drawn as a “T” about 0.7 cm long perpendicular to the edge, and on the cut cloth the notch length is no more than half the seam allowance. Notches are placed on the waist and bust lines, along the armhole and sleeve cap, and at the sides of darts; if ease is designed in, the notch on the mating edge is shifted by its value.",
+    "source": "Trutchenko L.I., “Women's Garment Construction”, section 12.2.3 “Sequence for building and finishing master templates”",
+    "ui": "Short ticks on the contour. The “Notches” layer in the layers menu."
+  },
+  "dolevaya_nit": {
+    "term": "Grainline (warp direction)",
+    "short": "A line on a pattern piece laid parallel to the fabric selvedge; deviation is allowed within a percentage.",
+    "full": "The warp direction line is applied to a pattern piece allowing for the direction of the greatest tensile forces and the cutting specifications. The allowed deviation is set as a percentage and plotted to both sides of the line; it depends on the garment, material, piece and fabric pattern. For example, on a one-piece back the warp runs parallel to its centre, on skirt panels parallel to the folds.",
+    "source": "Trutchenko L.I., “Women's Garment Construction”, section 12.2.3 “Sequence for building and finishing master templates”",
+    "ui": "The “GL” arrow on each piece. In layout on the fabric it runs along the selvedge."
+  },
+  "utok": {
+    "term": "Weft",
+    "short": "The transverse thread system of a fabric, perpendicular to the warp.",
+    "full": "Weft threads in a fabric are perpendicular to warp threads; deviation of the weft from perpendicularity to the warp is called skew and is allowed for in modelling and sewing.",
+    "source": "Kuzmichev V.E., Akhmedulova N.I., Yudina L.P., “Garment Construction”, section “Properties of the material package”"
+  },
+  "sgib": {
+    "term": "Fold",
+    "short": "A mark on one half of a symmetric piece: it is laid on the fabric fold and cut whole.",
+    "full": "Master templates of symmetric pieces are made in half form marked “fold”. Working patterns of such pieces are made “unfolded”, with notches placed on the fold line. Skirt panels are cut so that the warp runs parallel to the folds.",
+    "source": "Trutchenko L.I., “Women's Garment Construction”, section 12.2.3 “Sequence for building and finishing master templates”",
+    "ui": "A dash-dot line down the centre front and centre back: the piece is cut on the fold."
+  },
+  "vytachka": {
+    "term": "Dart",
+    "short": "A wedge-shaped stitched section of a piece that gives it volume (bust, shoulder blades, waist).",
+    "full": "Darts belong to non-through inner division lines: they do not divide the piece entirely. There are darts with one inner end (bust, shoulder) and with two (waist). The main dart parameters are the intake value, the axis direction, the end position relative to the figure convexity centre and the side shape; the intake is found by calculation or by draping a toile.",
+    "source": "Kuzmichev V.E., Akhmedulova N.I., Yudina L.P., “Garment Construction”, section “The constructive method of shape formation”",
+    "ui": "Darts are visible inside the pieces of the dress, vest, coat, skirt and trousers. Their intake is computed from the measurements."
+  },
+  "rastvor_vytachki": {
+    "term": "Dart intake",
+    "short": "The dart width at its base; the larger it is, the stronger the convexity.",
+    "full": "Dart intakes, pleat depths and extensions characterise shape formation at construction zones: their value equals the difference of construction segments at the level above and the level below. It is one of the main single construction parameters of a piece.",
+    "source": "Kuzmichev V.E., Akhmedulova N.I., Yudina L.P., “Garment Construction”, chapter 2 “Terms of garment construction structure”"
+  },
+  "shagovyy_srez": {
+    "term": "Inseam edge (inseam)",
+    "short": "The edge of the trouser halves in the stride zone, along which the inseam is sewn.",
+    "full": "Inseam lines belong, together with top, bottom, side and centre lines, to the main division lines of lower-body clothing. On a trousers drawing the inseam edge starts from the crotch level; on the back half the inseam top level is lowered.",
+    "source": "Kuzmichev V.E., Akhmedulova N.I., Yudina L.P., “Garment Construction”, section “Principles for naming piece edges”"
+  },
+  "podbort": {
+    "term": "Facing (front facing)",
+    "short": "The piece finishing the front edges (fastening) from the inside.",
+    "full": "Per GOST 22977-89, a facing is the piece finishing the edges of the garment fronts.",
+    "source": "GOST 22977-89 “Garment pieces. Terms and definitions”, item 7"
+  },
+  "koketka": {
+    "term": "Yoke",
+    "short": "The cut-off upper part of a front, back, sleeve, skirt or trousers.",
+    "full": "Per GOST 22977-89, a yoke is a piece or unit forming the upper part of a front, back, sleeve, skirt or trousers.",
+    "source": "GOST 22977-89 “Garment pieces. Terms and definitions”, item 8"
+  },
+  "manzheta": {
+    "term": "Cuff",
+    "short": "A piece or unit finishing the bottom of a sleeve or trousers.",
+    "full": "Per GOST 22977-89, a cuff is a piece or unit finishing the bottom of a sleeve or trousers.",
+    "source": "GOST 22977-89 “Garment pieces. Terms and definitions”, item 18"
+  },
+  "beyka": {
+    "term": "Binding strip (piping)",
+    "short": "A decorative fabric strip (single or folded) sewn between pieces or topstitched on.",
+    "full": "Per GOST 22977-89, binding is a decorative strip of material, single or folded double, seamed into a seam or topstitched onto a piece.",
+    "source": "GOST 22977-89 “Garment pieces. Terms and definitions”, item 32"
+  },
+  "kuliska": {
+    "term": "Casing",
+    "short": "A fabric band forming a channel for a cord or elastic.",
+    "full": "Per GOST 22977-89, a casing is a strip of material forming a channel for threading a cord, tape or elastic; it is placed in various parts of a garment.",
+    "source": "GOST 22977-89 “Garment pieces. Terms and definitions”, item 45"
+  },
+  "proyma": {
+    "term": "Armhole",
+    "short": "The line on the back and front into which the sleeve is set; on the sleeve the same line is the sleeve cap.",
+    "full": "The sleeve setting-in line on front and back drawings is called the armhole line, and the same line on the sleeve drawing is the sleeve cap. Armhole length is measured along the curve with a tape standing on edge; for garments with a sleeve it is approximately equal to the third bust half-girth, and for sleeveless garments it may be smaller.",
+    "source": "Dubitskaya T.A., “Constructing and modelling garments from a sketch”, lecture course part 1, Omsk branch of VSNI, 2017",
+    "ui": "Armhole length is visible in the “Seam comparison” check panel."
+  },
+  "glubina_proymy": {
+    "term": "Armhole depth",
+    "short": "The distance down to the bottom point of the armhole; equals the back armhole height plus the Pspr ease.",
+    "full": "Armhole depth is determined by the armhole-depth ease (Pspr), which is added to the “back armhole height” size feature. The bust ease in the finished garment is also checked at the armhole depth level.",
+    "source": "Kuzmichev V.E., Akhmedulova N.I., Yudina L.P., “Garment Construction”, section “Eases to the main size features”"
+  },
+  "shirina_proymy": {
+    "term": "Armhole width",
+    "short": "The horizontal armhole dimension at its depth level; the front-to-back arm diameter plus ease.",
+    "full": "Armhole width on the drawing equals the “front-to-back arm diameter” size feature plus the armhole-width ease (Pshpr). In light single-layer clothing the minimum ease is about 1.5–2 cm, which corresponds to two sleeve-setting seam allowances; in outerwear the package thickness and air gap are allowed for. With a dropped armhole the ease can be reduced.",
+    "source": "Kuzmichev V.E., Akhmedulova N.I., Yudina L.P., “Garment Construction”, section “Eases to the main size features”",
+    "abbr": "Shpr"
+  },
+  "okat_rukava": {
+    "term": "Sleeve cap",
+    "short": "The convex upper edge of the sleeve that is set into the armhole.",
+    "full": "The cap is the sleeve setting-in line on the sleeve drawing; on back and front drawings the same line corresponds to the armhole. The sleeve drawing is built from arm measurements and the parameters of the already drafted armhole, after which the match is checked: the cap length must exceed the armhole length by the ease value.",
+    "source": "Dubitskaya T.A., “Constructing and modelling garments from a sketch”, lecture course part 1, Omsk branch of VSNI, 2017",
+    "ui": "Compare the sleeve cap with the armhole in the check panel: the cap is longer by the ease value."
+  },
+  "vysota_okata": {
+    "term": "Cap height",
+    "short": "The distance from the sleeve width line to the cap top; derived from the armhole vertical diameter.",
+    "full": "First, on the block drawing the armhole vertical diameter is found: the back and front armhole tops are joined and from the midpoint a perpendicular is dropped to the armhole depth line. Cap height is taken slightly smaller than this diameter: by 2.5 cm for sizes 88–92, by 2 cm for 96–104 and by 1.5 cm for sizes above 104.",
+    "source": "Dubitskaya T.A., “Constructing and modelling garments from a sketch”, lecture course part 1, Omsk branch of VSNI, 2017",
+    "abbr": "Vor"
+  },
+  "posadka_po_okatu": {
+    "term": "Sleeve-cap ease",
+    "short": "How much longer the cap is than the armhole; the excess is evenly eased in when setting the sleeve, for sleeve-head volume.",
+    "full": "Sleeve-cap ease equals the difference between sleeve cap length and armhole length, allowing for gathers or pleats. It is distributed unevenly over the cap sections to obtain the required sleeve-head shape; a relative ease norm is used per section — the section ease divided by the length of the corresponding armhole section.",
+    "source": "Kuzmichev V.E., Akhmedulova N.I., Yudina L.P., “Garment Construction”, section “The constructive characterisation of the armhole–sleeve assembly”",
+    "ui": "The “cap minus armhole” difference in seam comparison is the sleeve-cap ease.",
+    "abbr": "Por"
+  },
+  "tehnologicheskaya_posadka": {
+    "term": "Technological ease (easing-in)",
+    "short": "Easing-in: one edge is longer than its mate and gathers slightly between notches when sewn.",
+    "full": "When sewing matched edges (shoulder, side, elbow, front), shape can be formed by technological deformations: easing-in one edge or stretching out the other between control marks. Example: the convex elbow bulge of a sleeve is obtained by easing-in the upper elbow edge, the concave front by stretching out the front edge; ease is also distributed along the back shoulder edge of a jacket or coat.",
+    "source": "Kuzmichev V.E., Akhmedulova N.I., Yudina L.P., “Garment Construction”, section “Shape-formation methods using wet-heat treatment operations”"
+  },
+  "sopryazhenie_srezov": {
+    "term": "Edge matching check",
+    "short": "Checking the smooth transition of lines when pieces are joined along a seam.",
+    "full": "When finishing pattern pieces, they are overlaid on each other along the edges to be sewn and it is checked that a smooth line transition results at the join; this operation is called the edge-matching check. At the same time notches are placed and pattern corners are finished allowing for pressing the seam allowance to one side or open.",
+    "source": "Trutchenko L.I., “Women's Garment Construction”, section 12.2.3 “Sequence for building and finishing master templates”",
+    "ui": "The check panel — “Seam comparison”: select A and B, the difference in centimetres is highlighted."
+  },
+  "balans": {
+    "term": "Garment balance",
+    "short": "Front-to-back equilibrium on the figure: the garment does not pull forward or back, fronts and side seams hang plumb.",
+    "full": "Balance is a criterion of garment fit on the figure. Front-to-back balance (the vertical position of the front and back top edges; for measurements — the difference between front and back waist lengths), side balance (equilibrium along the side seam) and support balance (the position of the edges' top points relative to the centre lines) are distinguished. In lower-body garments balance is characterised by the difference between the front and back centre-line lengths from waist to hips. Balance violations appear as fit defects and are corrected at fittings.",
+    "source": "Dubitskaya T.A., “Constructing and modelling garments from a sketch”, lecture course part 1, Omsk branch of VSNI, 2017",
+    "ui": "In women's upper-body garments the front is longer than the back by the Dtp–Dts difference — visible in the heights of the pieces."
+  },
+  "primerka": {
+    "term": "Fitting",
+    "short": "Checking a basted garment on the figure: silhouette, length, balance, sleeve, collar; corrections are marked in chalk.",
+    "full": "Fittings are needed because calculation-and-graphic methods are approximate. By fitting time, pieces are cut with reserves along the edges and darts and seams are basted. At a fitting, the silhouette and main dimensions, length and set of the sleeve, the collar and the balance (by the plumb fronts and side seams and the back fit at the bottom) are checked; if needed, shoulder and side seams are re-pinned. Corrections are marked in chalk on one side and transferred to the symmetric pieces.",
+    "source": "Trutchenko L.I., “Women's Garment Construction”, section 11.1 “The procedure for preparing and holding fittings”",
+    "ui": "After fitting the toile, adjust the measurements or ease and save — the project remembers the version."
+  },
+  "maket_mulyazh": {
+    "term": "Toile, draping method",
+    "short": "A garment form draped from toile fabric on a dress form or figure; piece developments are taken from it.",
+    "full": "The draping method is volumetric modelling of a garment on a figure or dress form without preliminary calculations; toile fabric or the main material is used for the mock-up. The algorithm is the reverse of calculation methods: from the volumetric form to the flat development, and balance is verified during draping. In practice the process is called pinning-out and is applied at fittings to refine the construction for a specific figure.",
+    "source": "Kuzmichev V.E., Akhmedulova N.I., Yudina L.P., “Garment Construction”, section “The draping method”",
+    "ui": "Print the pattern (Ctrl+P), sew a toile, mark the project stage “Toile and fitting”."
+  },
+  "defekty_posadki": {
+    "term": "Fit defects",
+    "short": "Wrinkles, creases and distortions on the figure from wrong lengths, widths, darts or piece balance.",
+    "full": "Fit defects are divided into six groups: horizontal folds (a piece too long vertically or too narrow), vertical (piece too wide or too short), diagonal (one-sided shortening or lengthening, pressure on narrowed zones), angular creases (wrong dart intake), balance violations (twisting of pieces) and others noticeable in movement. For each group the manual gives the locations and causes.",
+    "source": "Trutchenko L.I., “Women's Garment Construction”, section 11.2 “Classification and characterisation of defects in women's clothing” (after Rakhmanov N.A. and Stakhanov S.I.)"
+  },
+  "figura_sutulaya": {
+    "term": "Slouching figure",
+    "short": "A rounded back, neck tilted forward, flattened chest; the back to the waist is longer, the front shorter.",
+    "full": "In a slouching figure the upper back is rounded, the shoulder blades often protrude, the neck tilts forward, the chest is flat or hollow, the waist curve and buttock protrusion are reduced. The distance from the waist at the back to the shoulder seam is increased, and at the front decreased. Posture is assessed by the formula Os = (customer's Dtp − Dts) minus (standard figure's Dtp − Dts): −1 cm or less means a slouching figure.",
+    "source": "Dubitskaya T.A., “Constructing and modelling garments from a sketch”, lecture course part 1, Omsk branch of VSNI, 2017"
+  },
+  "figura_peregibistaya": {
+    "term": "Erect (swayback) figure",
+    "short": "A straight back with a deep waist curve, the chest lifted; the front to the waist is longer.",
+    "full": "In an erect figure the back is straightened, the waist curve is deepened, the neck is less tilted, the chest is developed and lifted. The distance from the waist at the back to the shoulder seam at the neck base is reduced, and at the front increased. By the posture formula, a difference of +1 cm or more means an erect figure, 0 to 1 cm a normal one.",
+    "source": "Dubitskaya T.A., “Constructing and modelling garments from a sketch”, lecture course part 1, Omsk branch of VSNI, 2017"
+  },
+  "gradaciya": {
+    "term": "Pattern grading",
+    "short": "Obtaining patterns of other sizes and heights from the base one by moving construction points.",
+    "full": "Grading is building a group of similarly shaped patterns for a given range of sizes, heights or fullnesses by moving the construction points of the base size-height patterns. The movements (grading increments) are set as vectors along the X and Y axes; points at the intersection of grading axes do not move. Grading rules rest on the regularities of how figure size features change from the leading ones — bust girth and height.",
+    "source": "Akhmedulova N.I., Gnidenko A.V., “Fundamentals of the pattern grading process”, methodical instructions, IGTA, Ivanovo, 2010",
+    "ui": "Shityo does not grade a finished pattern: it is drafted anew from the measurements of each size."
+  },
+  "raskladka_lekal": {
+    "term": "Pattern layout",
+    "short": "Placing pattern pieces on the fabric allowing for grainline, nap and pattern, for economical cutting.",
+    "full": "Layout is performed with working patterns per specifications: nap direction, fabric pattern, warp or weft direction, allowed joins and deviations are taken into account. From the layout results, the consumption of outer, lining and subsidiary fabric is calculated.",
+    "source": "“Preparatory-and-cutting production”, section “Assessing the economy of experimental layouts”, studwood.net",
+    "ui": "The taping scheme and sheet count are in the print window."
+  }
+}

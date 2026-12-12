@@ -87,9 +87,17 @@ export function setLocale(next: Locale): void {
 	}
 }
 
-/** Прочитать сохранённый язык. */
+/**
+ * Прочитать сохранённый язык. Без сохранённого выбора - язык браузера:
+ * английский интерфейс тем, у кого браузер английский, остальные - русский.
+ */
 export function restoreLocale(): Locale {
-	if (typeof localStorage === 'undefined') return 'ru';
-	const saved = localStorage.getItem(STORAGE_KEY);
-	return saved === 'en' ? 'en' : 'ru';
+	if (typeof localStorage !== 'undefined') {
+		const saved = localStorage.getItem(STORAGE_KEY);
+		if (saved === 'en' || saved === 'ru') return saved;
+	}
+	if (typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('en')) {
+		return 'en';
+	}
+	return 'ru';
 }

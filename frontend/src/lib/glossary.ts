@@ -7,6 +7,7 @@
  * наш интерфейс и написано здесь.
  */
 import entries from './glossary.json';
+import enEntries from './glossary.en.json';
 
 export interface GlossaryEntry {
 	id: string;
@@ -24,10 +25,31 @@ export interface GlossaryEntry {
 
 export const GLOSSARY: GlossaryEntry[] = entries as GlossaryEntry[];
 
+/**
+ * Английский оверлей: переведены term, short, full, ui и source. Поля,
+ * которых в оверлее нет (url, section, abbr), берутся из русской статьи.
+ */
+const EN: Record<string, Partial<GlossaryEntry>> = enEntries as Record<
+	string,
+	Partial<GlossaryEntry>
+>;
+
+function merged(entry: GlossaryEntry, locale: 'ru' | 'en'): GlossaryEntry {
+	if (locale === 'ru') return entry;
+	const overlay = EN[entry.id];
+	if (!overlay) return entry;
+	return { ...entry, ...overlay, id: entry.id, section: entry.section, url: entry.url };
+}
+
 const BY_ID = new Map(GLOSSARY.map((entry) => [entry.id, entry]));
 
-export function glossaryEntry(id: string): GlossaryEntry | undefined {
-	return BY_ID.get(id);
+export function glossaryEntry(id: string, locale: 'ru' | 'en' = 'ru'): GlossaryEntry | undefined {
+	const entry = BY_ID.get(id);
+	return entry ? merged(entry, locale) : undefined;
+}
+
+export function glossaryForLocale(locale: 'ru' | 'en'): GlossaryEntry[] {
+	return locale === 'ru' ? GLOSSARY : GLOSSARY.map((entry) => merged(entry, locale));
 }
 
 /** Разделы в порядке работы над изделием. */

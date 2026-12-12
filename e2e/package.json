@@ -6,7 +6,8 @@
     "test": "playwright test",
     "test:headed": "playwright test --headed",
     "report": "playwright show-report",
-    "test:cloth": "tsx cloth-regressions.mts"
+    "test:cloth": "tsx cloth-regressions.mts",
+    "screenshots": "tsx screenshots.mts"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",

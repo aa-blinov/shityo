@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { ExternalLink, Search } from 'lucide-svelte';
-	import { t } from '$lib/i18n';
-	import { GLOSSARY, SECTIONS, type GlossaryEntry } from '$lib/glossary';
+	import { locale, t } from '$lib/i18n';
+	import { glossaryForLocale, SECTIONS, type GlossaryEntry } from '$lib/glossary';
 
 	/**
 	 * Справочник по лекалам: путь заказа по шагам и словарь терминов. Каждая
@@ -23,12 +23,13 @@
 		{ id: 'toile', terms: ['maket_mulyazh', 'primerka', 'balans', 'defekty_posadki'] }
 	] as const;
 
+	const entries = $derived(glossaryForLocale($locale));
 	const found = $derived(
 		query.trim()
-			? GLOSSARY.filter((entry) =>
+			? entries.filter((entry) =>
 					`${entry.term} ${entry.abbr ?? ''} ${entry.short} ${entry.full} ${entry.ui ?? ''}`.toLowerCase().includes(query.trim().toLowerCase())
 				)
-			: GLOSSARY
+			: entries
 	);
 	const bySection = $derived(
 		SECTIONS.map((section) => ({
@@ -36,7 +37,7 @@
 			entries: found.filter((entry) => entry.section === section)
 		})).filter((group) => group.entries.length)
 	);
-	const known = $derived(new Set(GLOSSARY.map((entry) => entry.id)));
+	const known = $derived(new Set(entries.map((entry) => entry.id)));
 
 	function host(url: string): string {
 		try {
@@ -60,7 +61,7 @@
 	});
 
 	function termLabel(id: string): string {
-		return GLOSSARY.find((entry) => entry.id === id)?.term ?? id;
+		return entries.find((entry) => entry.id === id)?.term ?? id;
 	}
 </script>
 

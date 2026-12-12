@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick, type Snippet } from 'svelte';
 	import { ArrowUpRight } from 'lucide-svelte';
-	import { t } from '$lib/i18n';
+	import { locale, t } from '$lib/i18n';
 	import { glossaryEntry } from '$lib/glossary';
 
 	/**
@@ -18,7 +18,7 @@
 	}
 
 	let { id, link = true, children }: Props = $props();
-	const entry = $derived(glossaryEntry(id));
+	const entry = $derived(glossaryEntry(id, $locale));
 	// Один термин может встретиться на странице несколько раз: id карточки уникален.
 	const propsId = $props.id();
 	const uid = `term-card-${propsId}`;

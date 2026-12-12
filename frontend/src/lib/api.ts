@@ -277,6 +277,7 @@ export interface BlockCheckRow {
 	unit: string;
 	source: string;
 	note: string;
+	key?: string;
 }
 
 export interface BlockReport {
