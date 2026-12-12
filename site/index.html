@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shityo — garment patterns from body measurements</title>
+<meta name="description" content="Draft sixteen garment blocks from a client's measurements, check the seams, and print at 1:1 scale. For independent tailors and micro-ateliers.">
+<style>
+  :root { --paper:#f7f5f0; --ink:#1c1a17; --muted:#6b665d; --line:#ddd8cd; --accent:#1d4ed8; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 system-ui, sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+  h1 { font-size: 2.6rem; line-height: 1.1; margin: 0 0 .75rem; letter-spacing: -.02em; }
+  .lede { font-size: 1.2rem; color: var(--muted); max-width: 42em; margin: 0 0 2rem; }
+  .kicker { text-transform: uppercase; letter-spacing: .18em; font-size: .8rem; color: var(--muted); margin: 0 0 .75rem; }
+  figure { margin: 0 0 2.5rem; }
+  figure img { width: 100%; height: auto; border: 1px solid var(--line); display: block; }
+  figcaption { color: var(--muted); font-size: .9rem; margin-top: .5rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 0 0 2.5rem; }
+  .card { border: 1px solid var(--line); padding: 1rem 1.1rem; background: #fffdf8; }
+  .card h2 { font-size: 1.05rem; margin: 0 0 .4rem; }
+  .card p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .actions { display: flex; gap: .75rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+  .button { display: inline-block; padding: .65rem 1.1rem; border: 1px solid var(--ink); color: var(--ink); text-decoration: none; }
+  .button.primary { background: var(--ink); color: var(--paper); }
+  .button:hover { text-decoration: underline; }
+  footer { border-top: 1px solid var(--line); padding-top: 1rem; color: var(--muted); font-size: .9rem; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Shityo · Pattern maker</p>
+  <h1>Garment patterns from body measurements</h1>
+  <p class="lede">Draft sixteen blocks — from a T-shirt to a coat, including lingerie — check that the seams match, and print a full-scale, taped-together pattern for a toile. Built for independent tailors and micro-ateliers working made to measure.</p>
+
+  <div class="actions">
+    <a class="button primary" href="https://github.com/aa-blinov/shityo">Source code on GitHub</a>
+    <a class="button" href="https://github.com/aa-blinov/shityo/blob/main/README.md">Read the README</a>
+  </div>
+
+  <figure>
+    <img src="assets/editor.png" alt="The pattern editor: measurements panel beside the drafted tee pieces">
+    <figcaption>The editor: measurements and fit on the left, drafted pieces at 1:1 on the canvas.</figcaption>
+  </figure>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Sixteen blocks, GOST size rows</h2>
+      <p>Tops, dress, vest, coat with lapels, trousers, skirt, knitwear and lingerie, drafted from client measurements on standard height groups.</p>
+    </div>
+    <div class="card">
+      <h2>Seams are checked, not hoped for</h2>
+      <p>Every block is described by a passport and verified on the whole size grid: seam pairs, typical dimensions and EMKO SEV references.</p>
+    </div>
+    <div class="card">
+      <h2>Print at 100%</h2>
+      <p>Tiled PDF on A4–A0, Letter, Legal or a plotter sheet, with a 50&nbsp;mm calibration square, page count, overlap and assembly map.</p>
+    </div>
+    <div class="card">
+      <h2>Atelier registry</h2>
+      <p>Clients, measurement history and orders in MongoDB, shared by the atelier team with owner and tailor roles. Russian and English interface.</p>
+    </div>
+  </div>
+
+  <figure>
+    <img src="assets/home.png" alt="Orders in progress and the catalogue of the sixteen blocks">
+    <figcaption>Orders in progress first, then the block catalogue for a new order.</figcaption>
+  </figure>
+
+  <p>Run it locally with Docker: <code>docker compose -f docker-compose.prod.yml up -d --build</code> — see the <a href="https://github.com/aa-blinov/shityo#production-docker">production section of the README</a>.</p>
+
+  <footer>
+    Shityo is MIT-licensed open source. 3D preview is a visual approximation — always check fit with a physical toile before cutting finished fabric.
+  </footer>
+</main>
+</body>
+</html>
