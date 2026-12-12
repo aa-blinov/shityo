@@ -4,6 +4,8 @@ All notable changes to Shityo are recorded here. Dates use the release date.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-12
+
 ### Added
 
 - Full English localization of the remaining Russian surfaces: the pattern

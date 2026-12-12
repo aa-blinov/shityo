@@ -9,7 +9,7 @@
 ## 1. `GET /api/health`
 
 ```json
-{ "status": "ok", "version": "0.2.0" }
+{ "status": "ok", "version": "0.3.0" }
 ```
 
 ## 2. `GET /api/catalog`

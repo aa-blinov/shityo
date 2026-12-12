@@ -62,7 +62,7 @@ def _draft_error(exc: DraftError) -> HTTPException:
 
 @router.get("/health")
 def health() -> dict:
-    return {"status": "ok", "version": "0.2.0"}
+    return {"status": "ok", "version": "0.3.0"}
 
 
 @router.get("/health/ready")
