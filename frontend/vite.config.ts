@@ -1,4 +1,6 @@
+import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig, loadEnv } from 'vite';
 
 export default defineConfig(({ mode }) => {
@@ -12,7 +14,11 @@ export default defineConfig(({ mode }) => {
 	};
 
 	return {
-		plugins: [sveltekit()],
+		// Kit 3 убрал $lib из коробки (#lib); проект на $lib по-прежнему -
+		// держим алиас явно, пока импорт не переедет на #lib.
+		plugins: [
+			sveltekit({ adapter: adapter(), preprocess: vitePreprocess(), alias: { $lib: 'src/lib' } })
+		],
 		server: {
 			port: 5173,
 			strictPort: false,

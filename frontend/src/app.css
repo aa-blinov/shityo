@@ -1,8 +1,7 @@
 @import '@monos/ui/styles.css';
+@import 'tailwindcss';
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@config '../tailwind.config.js';
 
 /*
  * Визуальный мир Shityo: «живой образец».

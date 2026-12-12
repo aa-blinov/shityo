@@ -18,8 +18,14 @@ export interface Crumb {
 
 const FROM = /^\/(orders|clients\/[A-Za-z0-9_-]{1,80})$/;
 
+/** Минимальный вид URL, нужный навигации: page.url в kit 3 - readonly. */
+export interface UrlLike {
+	pathname: string;
+	searchParams: { get(name: string): string | null };
+}
+
 /** Проверенный путь возврата из параметра `from`; чужие адреса отбрасываются. */
-export function fromPath(url: URL): string {
+export function fromPath(url: UrlLike): string {
 	const value = url.searchParams.get('from') ?? '';
 	return FROM.test(value) ? value : '';
 }
@@ -36,7 +42,7 @@ export function clientFrom(from: string): string {
 }
 
 /** Раздел шапки, к которому относится страница. */
-export function sectionOf(url: URL): Section | null {
+export function sectionOf(url: UrlLike): Section | null {
 	const path = url.pathname;
 	if (path.startsWith('/orders')) return 'orders';
 	if (path.startsWith('/clients')) return 'clients';
