@@ -372,11 +372,11 @@ export async function createGpuSimulation(
 	// формы: она свободно падает под весом. Предел 25 см - только страховка
 	// от разлёта при сбое. Длины рёбер деталей - с лекала: ткань того размера,
 	// как выкроена, а не как её растянула раскладка.
-	// Исключение - кофты на резинке: пояс, манжеты и карман у нас неподвижная
-	// отделка (trim-), и свободно оседающая ткань расходилась бы с ней. Их
-	// ткань, как раньше, держится у собранной формы.
+	// Кофты на резинке держатся у собранной формы: пояс, манжеты и карман у
+	// нас неподвижная отделка (trim-), и свободно оседающая ткань расходилась
+	// бы с ней. Их длины покоя при этом те же - с лекала.
 	const rigidTrims = pieces.some((piece) => piece.id.startsWith('trim-'));
-	const system = buildClothSystem(pieces, seams, pins, fabric, rigidTrims ? 'placement' : 'pattern');
+	const system = buildClothSystem(pieces, seams, pins, fabric, 'pattern');
 	const { nodes, edges, options, reference } = system;
 	const n = nodes.length;
 	const displacementLimits = rigidTrims ? system.displacementLimits : new Float32Array(n).fill(0.25);

@@ -434,10 +434,12 @@ export async function createSimulation(
 	seams: { a: string; b: string; pair: SeamPair }[],
 	pins: { piece: string; vertex: number; position: [number, number, number] }[],
 	model: BodyModel,
-	fabric: Fabric = FABRICS.woven
+	fabric: Fabric = FABRICS.woven,
+	/** см. buildClothSystem: 'pattern' воспроизводит путь видеокарты на процессоре. */
+	restFrom: 'placement' | 'pattern' = 'placement'
 ): Promise<ClothSim> {
-	const { nodes, edges, seamPins, options, reference, displacementLimits, pieceOffsets, partVertexMap, partTriangles } =
-		buildClothSystem(pieces, seams, pins, fabric);
+	const { nodes, edges, seamPins, options, reference, displacementLimits, pieceOffsets, partVertexMap, partTriangles, tethers } =
+		buildClothSystem(pieces, seams, pins, fabric, restFrom);
 	return {
 		positions() {
 			const array = new Float32Array(nodes.length * 3);
@@ -456,7 +458,7 @@ export async function createSimulation(
 			return new Map(partVertexMap);
 		},
 		step(dt: number) {
-			stepCloth(nodes, edges, seamPins, model, { ...options, dt });
+			stepCloth(nodes, edges, seamPins, model, { ...options, dt }, tethers);
             // This is a geometric preview: keep the assembled surface near its
             // reference pose instead of letting an unconstrained membrane fold
             // through itself (the solver does not model cloth self-collision).

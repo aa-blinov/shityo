@@ -231,7 +231,9 @@ function closedDarts(piece: Piece): Piece {
  */
 function relaxTop(part: Part, model: BodyModel, chains: Map<string, { index: number; t: number }[]>, field: ReturnType<typeof bodyField>) {
 	const fixed = new Set<number>();
-	for (const label of ['плечо', 'пройма'])
+	// Швы (плечо, пройма, бок) не двигаются: их вершины сшиты с соседними
+	// деталями, и по отдельности детали разошлись бы по шву.
+	for (const label of ['плечо', 'пройма', 'бок'])
 		for (const suffix of ['', ':mirror']) for (const v of chains.get(`${part.id}:${label}${suffix}`) ?? []) fixed.add(v.index);
 	const floor = model.armpitY - 0.03;
 	// Набор подвижных вершин - один на всё выравнивание: вершина, сошедшая
@@ -431,15 +433,26 @@ export function buildGarment(
 	/** Кэш цепочек швов: ключ - идентификатор ребра. */
 	const chains = new Map<string, { index: number; t: number }[]>();
 
+	/**
+	 * Вершины цепочек швов детали, кроме текущей: те цепочки разложатся и
+	 * сошьются сами, и их нельзя тянуть за соседний шов.
+	 */
+	const seamChainVerts = (part: Part, except: string): Set<number> => {
+		const reserved = new Set<number>();
+		for (const label of ['плечо', 'пройма', 'бок'])
+			for (const suffix of ['', ':mirror']) {
+				const name = `${part.id}:${label}${suffix}`;
+				if (name === except) continue;
+				for (const v of chains.get(name) ?? []) reserved.add(v.index);
+			}
+		return reserved;
+	};
+
 	// Перед и спинка ложатся по обхвату изделия: для этого раскладке нужны
 	// ширины обеих деталей на каждой высоте.
 	const outlineOf = (id: string) => pieces.find((p) => p.id === id)?.outline.map((p) => ({ x: p.x / 10, y: p.y / 10 }));
 	const frontOutline = outlineOf('front');
 	const backOutline = outlineOf('back');
-	// Кофты с резинками (пояс, манжеты, капюшон, карман - неподвижная отделка)
-	// держатся у собранной формы прежней раскладки: с отступом по прибавке
-	// низ расходился с поясом и собирался складками над ним.
-	const rigidTrims = pieces.some((p) => ['waistband', 'cuff', 'hood', 'pocket'].includes(p.id));
 	// Ориентиры по высоте: верх детали - основание шеи, вырез проймы -
 	// подмышка, линия талии (по вытачкам) - талия. Отрезок с масштабом вне
 	// 0,75-1,3 отбрасывается: такой ориентир лекала с телом не согласован.
@@ -468,9 +481,16 @@ export function buildGarment(
 		const shift = Math.min(...front.map((p) => p.y)) - Math.min(...back.map((p) => p.y));
 		return { back: knots, front: knots.map((k) => ({ ...k, flat: k.flat + shift })) };
 	};
+	// Высоты по ориентирам - для всякой раскладки: линейный перенос клал талию
+	// ниже талии манекена и вставал ступенькой у бокового шва.
+	const heights =
+		frontOutline && backOutline ? sharedHeights(knotsOf('back', backOutline), frontOutline, backOutline) : undefined;
+	// Перед и спинка ложатся по обхвату с длинами лекала. Кофты на резинке
+	// (пояс, манжеты) ложатся так же: их неподвижная отделка теперь повторяет
+	// низ изделия и конец рукава (addTrims), и низ не расходится с поясом.
 	const panels: Panels | undefined =
-		options.patternRest && frontOutline && backOutline && !rigidTrims
-			? { front: frontOutline, back: backOutline, heights: sharedHeights(knotsOf('back', backOutline), frontOutline, backOutline) }
+		options.patternRest && frontOutline && backOutline && heights
+			? { front: frontOutline, back: backOutline, heights }
 			: undefined;
 
 	for (const piece of pieces) {
@@ -485,7 +505,7 @@ export function buildGarment(
         const boundary = boundaryVertices(mesh.tris);
 
 		const side: 1 | -1 = piece.id === 'back' ? -1 : 1;
-		const world = wrapOnTorso(model, mesh.verts, side, panels).world;
+		const world = wrapOnTorso(model, mesh.verts, side, panels, heights).world;
 		const part: Part = { id: piece.id, verts: mesh.verts, tris: mesh.tris, world };
 		parts.push(part);
 
@@ -504,13 +524,32 @@ export function buildGarment(
 		}
 	}
 
+	// Боковой шов на боку тела (без раскладки по обхвату). Перенос идёт до
+	// петли проймы: её конец - общая с боком точка подмышки, и перед, спинка
+	// и рукав должны сойтись в ней. Высота берётся с раскладки (по ориентирам):
+	// её пересчёт от верха вставал ступенькой против подмышки.
+	if (!panels)
+		for (const mirrored of [false, true]) {
+			const suffix = mirrored ? ':mirror' : '';
+			for (const part of parts.filter((p) => p.id === 'front' || p.id === 'back')) {
+				const chain = chains.get(`${part.id}:бок${suffix}`);
+				if (!chain || chain.length === 0) continue;
+				const before = chain.map((v) => [0, 1, 2].map((k) => part.world[v.index * 3 + k]));
+				for (const vertex of chain) {
+					const y = part.world[vertex.index * 3 + 1];
+					const point = drapePoint(model, mirrored ? -Math.PI / 2 : Math.PI / 2, y);
+					part.world[vertex.index * 3] = point.x + (mirrored ? -0.005 : 0.005);
+					part.world[vertex.index * 3 + 2] = 0;
+				}
+				followBoundary(part, chain, before, 5, seamChainVerts(part, `${part.id}:бок${suffix}`));
+			}
+		}
+
 	// Полость проймы кладём на тело: перед, спинка и рукав идут по одной
 	// петле, поэтому швы сходятся точно. Длина петли берётся из лекала:
 	// ткань в пройме не может растянуться, иначе рукав распухает.
 	const frontPiece = pieces.find((p) => p.id === 'front');
 	const backPiece = pieces.find((p) => p.id === 'back');
-
-
 
 	const loopPoints = new Map<string, { point: Vec3; index: number; psi: number }[]>();
 	const sleeveless = !pieces.some((p) => p.id === 'sleeve');
@@ -523,12 +562,41 @@ export function buildGarment(
 			if (!part || !chain || chain.length === 0) continue;
 
 			const half = front ? loop.front : loop.back;
+			if (half.points.length) {
+				// Плечевой конец петли - в точке плечевого шва: общий с плечом
+				// угол переезжает туда же при раскладке плеча, и против него
+				// вставала ступенька в 2-4 см.
+				half.points[0] = shoulderEdgePoint(model, side, 1);
+				// Конец петли (подмышка) переезжает в точку схождения боковых
+				// швов: там перед и спинка уже сходятся в раскладке, и рукав
+				// пришивается к той же точке. Хвост петли подводится к ней
+				// плавно: одним концом край выгибался коленом.
+				const armpit = (chains.get(`${panelId}:бок${side > 0 ? '' : ':mirror'}`) ?? []).find((v) => v.t < 1e-6);
+				if (armpit) {
+					const target = [
+						part.world[armpit.index * 3],
+						part.world[armpit.index * 3 + 1],
+						part.world[armpit.index * 3 + 2]
+					] as const;
+					const last = half.points.length - 1;
+					const from = Math.floor(last * 0.7);
+					const shift = [0, 1, 2].map((k) => target[k] - half.points[last][k === 0 ? 'x' : k === 1 ? 'y' : 'z']);
+					for (let i = from; i <= last; i++) {
+						const w = last === from ? 1 : (i - from) / (last - from);
+						half.points[i] = {
+							x: half.points[i].x + shift[0] * w,
+							y: half.points[i].y + shift[1] * w,
+							z: half.points[i].z + shift[2] * w
+						};
+					}
+				}
+			}
 			const before = chain.map((v) => [0, 1, 2].map((k) => part.world[v.index * 3 + k]));
 			const placed = placeOnLoop(part, chain, half);
 			// Без рукава срез проймы переезжает с внешней стороны руки к её стыку
 			// с торсом; соседняя ткань должна уехать вместе с ним, иначе она
 			// остаётся снаружи руки и треугольники лифа проходят сквозь руку.
-			followBoundary(part, chain, before, 5);
+			followBoundary(part, chain, before, 5, seamChainVerts(part, `${panelId}:пройма${side > 0 ? '' : ':mirror'}`));
 			loopPoints.set(
 				`${panelId}:${side}`,
 				chain.map((vertex, i) => ({
@@ -578,7 +646,9 @@ export function buildGarment(
 			placeOnCurve(part, chain, loop);
 			// Ткань у плеча опускается вслед за швом: иначе верх детали висел
 			// на 2 см над плечом, сползал и собирался складкой на груди.
-			followBoundary(part, chain, before, 6);
+			// Радиус больше, чем у проймы: горловина начинается от угла плеча,
+			// и её край должен уехать вместе с ним на всю длину выреза.
+			followBoundary(part, chain, before, 10, seamChainVerts(part, `${id}:плечо${side > 0 ? '' : ':mirror'}`));
 		}
 
 		const frontChain = chains.get(`front:плечо${side > 0 ? '' : ':mirror'}`);
@@ -598,23 +668,7 @@ export function buildGarment(
         const suffix = mirrored ? ':mirror' : '';
         const a = chains.get(`front:бок${suffix}`);
         const b = chains.get(`back:бок${suffix}`);
-        const front = parts.find(p => p.id === 'front');
-        const back = parts.find(p => p.id === 'back');
-        if (a && b && front && back) {
-            // Раскладка по обхвату уже свела бока переда и спинки в одну линию
-            // с прибавкой; перенос на бок тела сжимал бы детали поперёк.
-            if (!panels) for (const [part,chain] of [[front,a],[back,b]] as const) {
-                for (const vertex of chain) {
-                    if(vertex.t < 1e-6) continue; // shared armhole endpoint
-                    const y=model.shoulderY-part.verts[vertex.index].y/100;
-                    const point=drapePoint(model,mirrored ? -Math.PI/2:Math.PI/2,y);
-                    part.world[vertex.index*3]=point.x+(mirrored ? -0.005:0.005);
-                    part.world[vertex.index*3+1]=point.y;
-                    part.world[vertex.index*3+2]=0;
-                }
-            }
-            seams.push({ a: 'front', b: 'back', pairs: pairByParameter(a, b) });
-        }
+        if (a && b) seams.push({ a: 'front', b: 'back', pairs: pairByParameter(a, b) });
     }
 
 	// Выше подмышки ткань лежит на плечах: точки переда и спинки, которые
@@ -646,8 +700,9 @@ export function buildGarment(
 			part.world[i * 3 + 2] = q.z;
 		}
 	}
-	if (options.patternRest)
-		for (const part of parts.filter((p) => p.id === 'front' || p.id === 'back')) relaxTop(part, model, chains, field);
+	// Верх детали выравнивается по длинам лекала на обеих путях: без этого
+	// рёбра у угла горловины растягивались в разы, и край ложился зазубриной.
+	for (const part of parts.filter((p) => p.id === 'front' || p.id === 'back')) relaxTop(part, model, chains, field);
 
 	// Плечи держат ткань: без закрепления деталь висит на одной точке и
 	// распахивается. Закрепляется плечо переда: спинка пришита к нему швом.
@@ -771,6 +826,84 @@ function grid(columns: number, rows: number): { verts: Vec2[]; tris: number[] } 
 	return { verts, tris };
 }
 
+/** Точки кольца по возрастанию угла (0..2*pi). */
+type Ring = { x: number; z: number; a: number }[];
+
+/** Разобрать точки кольца по углу вокруг центра. */
+function ringByAngle(points: { x: number; z: number }[], angle: (p: { x: number; z: number }) => number): Ring {
+	return points
+		.map((p) => ({ ...p, a: ((angle(p) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) }))
+		.sort((m, n) => m.a - n.a);
+}
+
+/** Точка кольца на доле круга t (0..1): линейно между соседями по углу. */
+function ringSample(ring: Ring, t: number): { x: number; z: number } {
+	const n = ring.length;
+	if (n === 0) return { x: 0, z: 0 };
+	if (n === 1) return { x: ring[0].x, z: ring[0].z };
+	let target = (((t % 1) + 1) % 1) * Math.PI * 2;
+	let hi = 0;
+	while (hi < n && ring[hi].a < target) hi++;
+	const lo = (hi - 1 + n) % n;
+	hi %= n;
+	let a0 = ring[lo].a;
+	let a1 = ring[hi].a;
+	// Шов кольца (угол 0 - середина переда): сосед за кругом.
+	if (hi === 0) a1 += Math.PI * 2;
+	if (target < a0) target += Math.PI * 2;
+	const k = a1 > a0 ? Math.max(0, Math.min(1, (target - a0) / (a1 - a0))) : 0;
+	return { x: ring[lo].x + (ring[hi].x - ring[lo].x) * k, z: ring[lo].z + (ring[hi].z - ring[lo].z) * k };
+}
+
+/**
+ * Низ сшитого изделия: кольцо края переда и спинки, м.
+ *
+ * Пояс кроится по нему: отделка повторяет низ, а не окружность тела.
+ */
+function hemRing(parts: Part[]): { y: number; ring: Ring } | null {
+	let y = Infinity;
+	const borders = new Map<Part, Set<number>>();
+	for (const part of parts) {
+		if (part.id !== 'front' && part.id !== 'back') continue;
+		const border = partEdge(part);
+		borders.set(part, border);
+		for (const i of border) y = Math.min(y, part.world[i * 3 + 1]);
+	}
+	if (!Number.isFinite(y)) return null;
+	const points: { x: number; z: number }[] = [];
+	for (const [part, border] of borders)
+		for (const i of border) {
+			if (part.world[i * 3 + 1] > y + 0.008) continue;
+			points.push({ x: part.world[i * 3], z: part.world[i * 3 + 2] });
+		}
+	if (points.length < 6) return null;
+	return { y, ring: ringByAngle(points, (p) => Math.atan2(p.x, p.z)) };
+}
+
+/**
+ * Низ рукава: кольцо последнего ряда вокруг его центра.
+ *
+ * Манжета кроится по нему: конец рукава может быть шире руки (трикотаж),
+ * и своя окружность манжеты обрывала бы его край.
+ */
+function sleeveEnd(
+	part: Part,
+	centre: { x: number; y: number; z: number },
+	side: 1 | -1
+): { centre: { x: number; y: number; z: number }; ring: Ring } | undefined {
+	const maxY = Math.max(...part.verts.map((v) => v.y));
+	const points: { x: number; z: number }[] = [];
+	for (let i = 0; i < part.verts.length; i++) {
+		if (part.verts[i].y < maxY - 0.5) continue;
+		points.push({ x: part.world[i * 3], z: part.world[i * 3 + 2] });
+	}
+	if (points.length < 4) return undefined;
+	return {
+		centre,
+		ring: ringByAngle(points, (p) => Math.atan2(p.z - centre.z, (p.x - centre.x) * side))
+	};
+}
+
 /**
  * Отделка трикотажных кофт: пояс, манжеты, капюшон и карман.
  *
@@ -795,15 +928,22 @@ function addTrims(pieces: Piece[], model: BodyModel, parts: Part[], pins: Pin[],
 	const band = pieces.find((p) => p.id === 'waistband');
 	if (band && frontPiece) {
 		// Пояс - кольцо под низом изделия; готовая высота - половина детали.
-		const hemY = model.shoulderY - height(frontPiece) / 100;
+		// Кольцо повторяет низ сшитого изделия: с радиусом тела пояс был уже
+		// низа с прибавкой, низ расходился с поясом и собирался складками.
 		const tall = height(band) / 2 / 100;
 		const mesh = grid(48, 2);
-		const world = mesh.verts.flatMap((v) => {
-			const theta = v.x * Math.PI * 2;
-			const y = hemY - v.y * tall;
-			const r = bodyRadius(model, y, theta);
-			return [(r.a + 0.012) * Math.sin(theta), y, (r.b + 0.012) * Math.cos(theta)];
-		});
+		const hem = hemRing(parts);
+		const world = hem
+			? mesh.verts.flatMap((v) => {
+					const p = ringSample(hem.ring, v.x);
+					return [p.x, hem.y - v.y * tall, p.z];
+				})
+			: mesh.verts.flatMap((v) => {
+					const theta = v.x * Math.PI * 2;
+					const y = model.shoulderY - height(frontPiece) / 100 - v.y * tall;
+					const r = bodyRadius(model, y, theta);
+					return [(r.a + 0.012) * Math.sin(theta), y, (r.b + 0.012) * Math.cos(theta)];
+				});
 		pinAll({ id: 'trim-waistband', verts: mesh.verts, tris: mesh.tris, world });
 	}
 
@@ -815,9 +955,17 @@ function addTrims(pieces: Piece[], model: BodyModel, parts: Part[], pins: Pin[],
 		for (const side of [1, -1] as const) {
 			const frame = armFrame(model, side);
 			const mesh = grid(24, 2);
+			// Кольцо манжеты - с самого низа рукава: своя окружность была уже
+			// или шире конца рукава, и манжета обрывала его край.
+			const sleevePart = parts.find((p) => p.id === (side > 0 ? 'sleeve-right' : 'sleeve-left'));
+			const end = sleevePart ? sleeveEnd(sleevePart, armPoint(model, side, start), side) : undefined;
 			const world = mesh.verts.flatMap((v) => {
 				const s = start + v.y * tall;
 				const centre = armPoint(model, side, s);
+				if (end) {
+					const p = ringSample(end.ring, v.x);
+					return [centre.x + (p.x - end.centre.x), centre.y, centre.z + (p.z - end.centre.z)];
+				}
 				const axes = armSemiAxis(model.armProfile, model.armR, s);
 				const phi = v.x * Math.PI * 2;
 				const a = axes.a + 0.007;
@@ -1139,19 +1287,23 @@ function partEdge(part: Part): Set<number> {
  *
  * Каждая вершина ближе radius см (по лекалу) к цепочке получает средний
  * сдвиг цепочки, взвешенный по расстоянию, и плавно затухающий к radius.
+ *
+ * Свободные края (горловина, низ) едут вместе с цепочкой: край горловины
+ * начинается от угла плечевого шва, и без сдвига его рёбра растягивались
+ * в разы и ложились зазубриной. Вершины других цепочек швов не трогаются:
+ * те цепочки разложатся и сошьются отдельно, их сдвиг здесь порвал бы шов.
  */
 function followBoundary(
 	part: Part,
 	chain: { index: number }[],
 	before: number[][],
-	radius: number
+	radius: number,
+	reserved: Set<number> = new Set()
 ): void {
 	const onChain = new Set(chain.map((v) => v.index));
-	// Другие края детали (соседние швы) уже разложены и сшиты: их не трогаем.
-	const edge = partEdge(part);
 	const deltas = chain.map((v, i) => [0, 1, 2].map((k) => part.world[v.index * 3 + k] - before[i][k]));
 	for (let i = 0; i < part.verts.length; i++) {
-		if (onChain.has(i) || edge.has(i)) continue;
+		if (onChain.has(i) || reserved.has(i)) continue;
 		const p = part.verts[i];
 		let nearest = Infinity;
 		let total = 0;

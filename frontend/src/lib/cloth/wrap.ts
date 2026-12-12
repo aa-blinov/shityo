@@ -42,9 +42,16 @@ export function wrapOnTorso(
 	 * Контуры переда и спинки, см. С ними деталь ложится по обхвату без
 	 * искажения (см. wrapByGirth); без них - по углу, как раньше.
 	 */
-	panels?: Panels
+	panels?: Panels,
+	/**
+	 * Высоты по ориентирам и без раскладки по обхвату: линейный перенос
+	 * не совпадал с телом (вырез проймы - подмышка, талия - талия), и у
+	 * бокового шва вставала ступенька в 2-3 см.
+	 */
+	heights?: { front: HeightKnot[]; back: HeightKnot[] }
 ): WrappedPiece {
 	if (panels) return wrapByGirth(model, verts, side, panels);
+	const knots = heights?.[side > 0 ? 'front' : 'back'];
 	const world: number[] = [];
 	const xs = verts.map((v) => v.x);
 	const ys = verts.map((v) => v.y);
@@ -63,7 +70,7 @@ export function wrapOnTorso(
 		const theta = side > 0 ? signed * edge : Math.PI - signed * edge;
 		// Верх детали - на уровне плеча, дальше вниз. Мерки в сантиметрах,
 		// тело - в метрах.
-		const y = model.shoulderY - (v.y - minY) / 100;
+		const y = knots ? flatToWorld(knots, v.y) : model.shoulderY - (v.y - minY) / 100;
 		const point = drapePoint(model, theta, y);
 		const radius = Math.hypot(point.x,point.z) || 1;
         const gap = 1 + 0.005 / radius;
