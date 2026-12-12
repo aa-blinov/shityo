@@ -210,12 +210,14 @@ def build_knit_top(measurements: dict, params: dict, style: KnitStyle) -> KnitTo
         # Пройма мала для руки - её опускают (глубину из редактора не трогаем).
         armhole_depth = deepen_for_sleeve(
             armhole_depth,
-            lambda depth: 2.0
-            * _armhole_length(
-                shoulder_tip_x=shoulder_tip_x,
-                shoulder_drop=shoulder_drop,
-                half_width=half_width,
-                armhole_depth=depth,
+            lambda depth: (
+                2.0
+                * _armhole_length(
+                    shoulder_tip_x=shoulder_tip_x,
+                    shoulder_drop=shoulder_drop,
+                    half_width=half_width,
+                    armhole_depth=depth,
+                )
             ),
             biceps=biceps,
             min_ease=style.biceps_ease * mult**0.5,

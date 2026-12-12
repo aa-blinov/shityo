@@ -504,7 +504,7 @@ async def _store_files(
 async def _delete_grid(db: AsyncDatabase, grid: str) -> None:
     try:
         await files_bucket(db).delete(ObjectId(grid))
-    except (NoFile, InvalidId):
+    except NoFile, InvalidId:
         pass
 
 
@@ -871,7 +871,7 @@ async def export_data(
             try:
                 stream = await bucket.open_download_stream(ObjectId(meta["grid"]))
                 payload = base64.b64encode(await stream.read()).decode()
-            except (NoFile, InvalidId):
+            except NoFile, InvalidId:
                 continue
             entry = file_view(meta)
             entry.pop("url")

@@ -115,7 +115,7 @@ def _check_seam_allowance(piece, errors: list[dict]) -> None:
         return
     try:
         value = float(allowance)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         errors.append(issue("seam.allowance.not_number", piece=piece.id, value=repr(allowance)))
         return
     if value < MIN_SEAM_ALLOWANCE_MM:
@@ -338,7 +338,7 @@ def _check_measurements(measurements: dict, errors: list[dict]) -> None:
         value = measurements[name]
         try:
             value = float(value)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             errors.append(issue("measure.not_number", name=name, value=repr(measurements[name])))
             continue
         if not low <= value <= high:
@@ -357,7 +357,7 @@ def _check_measurements(measurements: dict, errors: list[dict]) -> None:
             continue
         try:
             value = float(value)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             errors.append(issue("measure.not_number", name=name, value=repr(measurements[name])))
             continue
         if value <= 0:
@@ -389,7 +389,7 @@ def _check_params(params: dict, errors: list[dict]) -> None:
             continue
         try:
             value = float(value)
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             errors.append(issue("param.not_number", name=name, value=repr(params[name])))
             continue
         if not low <= value <= high:
