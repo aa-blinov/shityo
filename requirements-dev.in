@@ -1,8 +1,8 @@
 -r requirements.in
-pypdf==7.2.0
+pypdf==7.4.2
 pytest==9.2.0
 pytest-asyncio==1.5.0
 httpx==0.29.0
-hypothesis==6.170.24
-playwright==1.65.2
-ruff==0.17.6
+hypothesis==6.177.1
+playwright==1.66.1
+ruff==0.17.8
